@@ -1,0 +1,30 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+out/
+release/
+build/
+*.tsbuildinfo
+
+# logs
+*.log
+npm-debug.log*
+
+# env & secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# test / coverage
+coverage/
+.vscode/
+!.vscode/extensions.json
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
