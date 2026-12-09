@@ -38,33 +38,36 @@ export function WrongBook() {
   }
 
   return (
-    <div className="max-w-4xl">
-      <h1 className="text-2xl font-semibold">错题本</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        交卷后答错或未拿满分的题目会自动收进这里，方便反复复习。
-      </p>
+    <div className="max-w-4xl space-y-6">
+      <div className="space-y-2">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-semibold">错题本</h1>
+          <span className="chip bg-white/70 text-slate-500">共 {entries.length} 题</span>
+        </div>
+        <p className="text-sm text-slate-600">
+          交卷后答错或未拿满分的题目会自动收进这里，方便反复复习。
+        </p>
+      </div>
 
       {error && (
-        <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="glass rounded-2xl border-rose-200 px-5 py-3.5 text-sm text-rose-700">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="mt-6 text-sm text-slate-500">正在加载…</div>
+        <div className="text-sm text-slate-500">正在加载…</div>
       ) : entries.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
+        <div className="glass rounded-3xl px-6 py-14 text-center text-sm text-slate-500">
           还没有错题。在试卷详情页点击「开始答题」并交卷后，答错的题目会出现在这里。
         </div>
       ) : (
-        <ul className="mt-6 space-y-3">
+        <ul className="space-y-4">
           {entries.map((entry) => (
-            <li key={entry.question.id} className="rounded-xl border border-slate-200 bg-white p-5">
+            <li key={entry.question.id} className="glass rounded-3xl p-6">
               <div className="flex items-start justify-between gap-4">
                 <div className="text-sm leading-relaxed text-slate-800">{entry.question.stem}</div>
-                <span className="shrink-0 rounded-full bg-rose-100 px-2.5 py-0.5 text-xs font-medium text-rose-700">
-                  错 {entry.wrongCount} 次
-                </span>
+                <span className="chip shrink-0 bg-rose-100/80 text-rose-700">错 {entry.wrongCount} 次</span>
               </div>
 
               {entry.question.options && (
@@ -78,7 +81,7 @@ export function WrongBook() {
                 </ul>
               )}
 
-              <div className="mt-4 space-y-1.5 rounded-lg bg-slate-50 p-3 text-sm">
+              <div className="answer-box mt-4 space-y-1.5 p-4 text-sm">
                 <div className="text-slate-700">
                   <span className="font-medium text-slate-800">上次作答：</span>
                   {entry.lastAnswer.trim() === '' ? '（未作答）' : entry.lastAnswer}

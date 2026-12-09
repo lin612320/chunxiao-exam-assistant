@@ -27,13 +27,6 @@ const DEFAULT_SECTIONS: SectionDraft[] = [
   { type: 'short_answer', count: 3, scoreEach: 10 }
 ]
 
-const inputClass =
-  'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-indigo-500'
-const primaryButton =
-  'rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50'
-const secondaryButton =
-  'rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50'
-
 function toMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
@@ -141,58 +134,83 @@ export function NewExam({ onOpenExam }: NewExamProps) {
     }
   }
 
+  const steps = (
+    <div className="flex items-center gap-2 text-xs">
+      <span
+        className={`chip ${
+          step === 'form' ? 'bg-indigo-100 text-indigo-700' : 'bg-white/70 text-slate-500'
+        }`}
+      >
+        1 · 填写规格
+      </span>
+      <span className="h-px w-6 bg-slate-300" />
+      <span
+        className={`chip ${
+          step === 'blueprint' ? 'bg-indigo-100 text-indigo-700' : 'bg-white/70 text-slate-500'
+        }`}
+      >
+        2 · 确认蓝图
+      </span>
+    </div>
+  )
+
   if (step === 'blueprint') {
     return (
-      <div className="max-w-5xl">
-        <h1 className="text-2xl font-semibold">确认命题蓝图</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          蓝图决定了每道题考哪个知识点、什么难度。确认无误后开始生成试卷，也可以直接修改下面的内容。
-        </p>
-        <p className="mt-1 text-sm text-slate-500">
-          {sourceCount > 0 ? `已联网检索到 ${sourceCount} 条参考资料。` : '未启用联网搜索，题目将完全依据模型知识生成。'}
-        </p>
+      <div className="max-w-5xl space-y-6">
+        <div className="space-y-2">
+          {steps}
+          <h1 className="text-2xl font-semibold">确认命题蓝图</h1>
+          <p className="text-sm text-slate-600">
+            蓝图决定了每道题考哪个知识点、什么难度。确认无误后开始生成试卷，也可以直接修改下面的内容。
+          </p>
+          <p className="text-sm text-slate-500">
+            {sourceCount > 0
+              ? `已联网检索到 ${sourceCount} 条参考资料。`
+              : '未启用联网搜索，题目将完全依据模型知识生成。'}
+          </p>
+        </div>
 
         {error && (
-          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm break-all text-rose-800">
+          <div className="glass rounded-2xl border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
             {error}
           </div>
         )}
 
-        <div className="mt-5 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="glass overflow-hidden rounded-3xl">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left text-slate-600">
+            <thead className="bg-white/60 text-left text-slate-600">
               <tr>
-                <th className="w-14 px-3 py-2.5 font-medium">序号</th>
-                <th className="w-24 px-3 py-2.5 font-medium">题型</th>
-                <th className="w-20 px-3 py-2.5 font-medium">分值</th>
-                <th className="px-3 py-2.5 font-medium">章节</th>
-                <th className="px-3 py-2.5 font-medium">知识点</th>
-                <th className="w-28 px-3 py-2.5 font-medium">难度</th>
+                <th className="w-14 px-4 py-3 font-medium">序号</th>
+                <th className="w-24 px-4 py-3 font-medium">题型</th>
+                <th className="w-20 px-4 py-3 font-medium">分值</th>
+                <th className="px-4 py-3 font-medium">章节</th>
+                <th className="px-4 py-3 font-medium">知识点</th>
+                <th className="w-28 px-4 py-3 font-medium">难度</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-200/70">
               {blueprint.map((slot, index) => (
                 <tr key={slot.id}>
-                  <td className="px-3 py-2 text-slate-500">{index + 1}</td>
-                  <td className="px-3 py-2 text-slate-700">{QUESTION_TYPE_LABELS[slot.type]}</td>
-                  <td className="px-3 py-2 text-slate-700">{slot.score}</td>
-                  <td className="px-3 py-2">
+                  <td className="px-4 py-2 text-slate-500">{index + 1}</td>
+                  <td className="px-4 py-2 text-slate-700">{QUESTION_TYPE_LABELS[slot.type]}</td>
+                  <td className="px-4 py-2 text-slate-700">{slot.score}</td>
+                  <td className="px-4 py-2">
                     <input
-                      className="w-full rounded border border-slate-200 px-2 py-1 text-sm outline-none focus:border-indigo-500"
+                      className="field"
                       value={slot.chapter}
                       onChange={(event) => updateBlueprint(index, { chapter: event.target.value })}
                     />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-4 py-2">
                     <input
-                      className="w-full rounded border border-slate-200 px-2 py-1 text-sm outline-none focus:border-indigo-500"
+                      className="field"
                       value={slot.knowledgePoint}
                       onChange={(event) => updateBlueprint(index, { knowledgePoint: event.target.value })}
                     />
                   </td>
-                  <td className="px-3 py-2">
+                  <td className="px-4 py-2">
                     <select
-                      className="w-full rounded border border-slate-200 px-2 py-1 text-sm outline-none focus:border-indigo-500"
+                      className="field"
                       value={slot.difficulty}
                       onChange={(event) => updateBlueprint(index, { difficulty: event.target.value as Difficulty })}
                     >
@@ -209,11 +227,11 @@ export function NewExam({ onOpenExam }: NewExamProps) {
           </table>
         </div>
 
-        <div className="mt-5 flex gap-3">
-          <button className={primaryButton} disabled={busy} onClick={() => void handleGenerate()}>
+        <div className="flex gap-3">
+          <button className="btn btn-primary" disabled={busy} onClick={() => void handleGenerate()}>
             {busy ? '正在启动生成…' : '确认并生成试卷'}
           </button>
-          <button className={secondaryButton} disabled={busy} onClick={() => setStep('form')}>
+          <button className="btn btn-soft" disabled={busy} onClick={() => setStep('form')}>
             返回修改规格
           </button>
         </div>
@@ -222,52 +240,55 @@ export function NewExam({ onOpenExam }: NewExamProps) {
   }
 
   return (
-    <div className="max-w-3xl">
-      <h1 className="text-2xl font-semibold">新建试卷</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        填写课程信息与考试规格，系统会先联网检索资料，再生成命题蓝图供你确认。
-      </p>
+    <div className="max-w-4xl space-y-6">
+      <div className="space-y-2">
+        {steps}
+        <h1 className="text-2xl font-semibold">新建试卷</h1>
+        <p className="text-sm text-slate-600">
+          填写课程信息与考试规格，系统会先联网检索资料，再生成命题蓝图供你确认。
+        </p>
+      </div>
 
       {error && (
-        <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm break-all text-rose-800">
+        <div className="glass rounded-2xl border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
           {error}
         </div>
       )}
 
-      <section className="mt-5 rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-medium">课程信息</h2>
+      <section className="glass panel">
+        <h2 className="text-base font-semibold">课程信息</h2>
         <div className="mt-4 grid grid-cols-2 gap-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">专业</label>
+            <label className="label">专业</label>
             <input
-              className={inputClass}
+              className="field"
               value={major}
               onChange={(event) => setMajor(event.target.value)}
               placeholder="例如：计算机科学与技术"
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">课程</label>
+            <label className="label">课程</label>
             <input
-              className={inputClass}
+              className="field"
               value={course}
               onChange={(event) => setCourse(event.target.value)}
               placeholder="例如：数据结构"
             />
           </div>
           <div className="col-span-2">
-            <label className="mb-1 block text-sm font-medium text-slate-700">指定教材（可选）</label>
+            <label className="label">指定教材（可选）</label>
             <input
-              className={inputClass}
+              className="field"
               value={textbook}
               onChange={(event) => setTextbook(event.target.value)}
               placeholder="例如：严蔚敏《数据结构（C 语言版）》"
             />
           </div>
           <div className="col-span-2">
-            <label className="mb-1 block text-sm font-medium text-slate-700">考试范围</label>
+            <label className="label">考试范围</label>
             <textarea
-              className={`${inputClass} h-28 resize-y`}
+              className="field h-28 resize-y"
               value={scope}
               onChange={(event) => setScope(event.target.value)}
               placeholder="每行或每分号写一个章节，例如：&#10;线性表&#10;树与二叉树&#10;图&#10;查找与排序"
@@ -276,20 +297,20 @@ export function NewExam({ onOpenExam }: NewExamProps) {
         </div>
       </section>
 
-      <section className="mt-5 rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-medium">命题资料</h2>
+      <section className="glass panel">
+        <h2 className="text-base font-semibold">命题资料</h2>
         <p className="mt-1 text-sm text-slate-600">
           勾选后，出题时会按知识点从这些资料中检索相关片段作为命题依据。
         </p>
         {materials.length === 0 ? (
           <p className="mt-3 text-sm text-slate-500">
-            资料库为空。可在左侧「资料库」上传教材或往年真题；不上传也能出题。
+            资料库为空。可到「资料库」上传教材或往年真题；不上传也能出题。
           </p>
         ) : (
           <ul className="mt-3 space-y-2">
             {materials.map((material) => (
               <li key={material.id}>
-                <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50">
+                <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/60 px-4 py-2.5 text-sm transition hover:border-indigo-300 hover:bg-white">
                   <input
                     type="checkbox"
                     className="h-4 w-4 accent-indigo-600"
@@ -305,13 +326,13 @@ export function NewExam({ onOpenExam }: NewExamProps) {
         )}
       </section>
 
-      <section className="mt-5 rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-medium">考试规格</h2>
+      <section className="glass panel">
+        <h2 className="text-base font-semibold">考试规格</h2>
         <div className="mt-4 grid grid-cols-3 gap-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">满分</label>
+            <label className="label">满分</label>
             <input
-              className={inputClass}
+              className="field"
               type="number"
               min={1}
               value={totalScore}
@@ -319,9 +340,9 @@ export function NewExam({ onOpenExam }: NewExamProps) {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">考试时长（分钟）</label>
+            <label className="label">考试时长（分钟）</label>
             <input
-              className={inputClass}
+              className="field"
               type="number"
               min={1}
               value={durationMinutes}
@@ -329,9 +350,9 @@ export function NewExam({ onOpenExam }: NewExamProps) {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">目标难度</label>
+            <label className="label">目标难度</label>
             <select
-              className={inputClass}
+              className="field"
               value={difficulty}
               onChange={(event) => setDifficulty(event.target.value as DifficultyTarget)}
             >
@@ -344,10 +365,10 @@ export function NewExam({ onOpenExam }: NewExamProps) {
           </div>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-6">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-slate-700">题型与分值</span>
-            <button className={secondaryButton} onClick={addSection}>
+            <button className="btn btn-soft" onClick={addSection}>
               添加题型
             </button>
           </div>
@@ -356,7 +377,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
             {sections.map((section, index) => (
               <div key={index} className="flex items-center gap-3">
                 <select
-                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                  className="field flex-1"
                   value={section.type}
                   onChange={(event) => updateSection(index, { type: event.target.value as QuestionType })}
                 >
@@ -371,7 +392,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
                   ))}
                 </select>
                 <input
-                  className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                  className="field w-24"
                   type="number"
                   min={1}
                   max={50}
@@ -380,7 +401,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
                 />
                 <span className="text-sm text-slate-500">题</span>
                 <input
-                  className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                  className="field w-24"
                   type="number"
                   min={0.5}
                   step={0.5}
@@ -389,7 +410,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
                 />
                 <span className="text-sm text-slate-500">分/题</span>
                 <button
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="btn btn-danger"
                   disabled={sections.length <= 1}
                   onClick={() => removeSection(index)}
                 >
@@ -399,14 +420,18 @@ export function NewExam({ onOpenExam }: NewExamProps) {
             ))}
           </div>
 
-          <div className={`mt-3 text-sm ${totalMatches ? 'text-slate-600' : 'text-rose-600'}`}>
+          <div
+            className={`mt-3 text-sm ${
+              totalMatches ? 'text-slate-600' : 'text-rose-600'
+            }`}
+          >
             各题型合计 {sectionTotal} 分 / 满分 {totalScore || 0} 分
             {totalMatches ? '' : '（两者必须相等）'}
           </div>
         </div>
       </section>
 
-      <button className={`mt-5 ${primaryButton}`} disabled={busy} onClick={() => void handleCreate()}>
+      <button className="btn btn-primary px-6 py-3" disabled={busy} onClick={() => void handleCreate()}>
         {busy ? '正在检索资料并生成蓝图…' : '生成命题蓝图'}
       </button>
     </div>

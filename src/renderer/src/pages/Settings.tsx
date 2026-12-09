@@ -1,17 +1,34 @@
 import { useEffect, useState } from 'react'
 import type { SearchSettings } from '@shared/exam'
+import type { UpdateState } from '@shared/types'
 import { useAppStore } from '../store'
 
 function toMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-const inputClass =
-  'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none transition focus:border-indigo-500'
-const primaryButton =
-  'rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50'
-const secondaryButton =
-  'rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50'
+function updateText(state: UpdateState): string {
+  switch (state.status) {
+    case 'idle':
+      return ''
+    case 'checking':
+      return '正在检查更新…'
+    case 'available':
+      return `发现新版本 ${state.version}，已开始下载`
+    case 'downloading':
+      return `正在下载新版本 ${Math.round(state.percent)}%`
+    case 'downloaded':
+      return `新版本 ${state.version} 已下载完成，重启后安装`
+    case 'up-to-date':
+      return `当前已是最新版本（${state.version}）`
+    case 'error':
+      return `检查失败：${state.message}`
+  }
+}
+
+const inputClass = 'field'
+const primaryButton = 'btn btn-primary'
+const secondaryButton = 'btn btn-soft'
 
 export function Settings() {
   const settings = useAppStore((state) => state.settings)
@@ -43,6 +60,14 @@ export function Settings() {
   const [searchKeyInput, setSearchKeyInput] = useState('')
   const [searchQuery, setSearchQuery] = useState('数据结构 期末考试 重点')
 
+  const [version, setVersion] = useState('')
+  const [updateState, setUpdateState] = useState<UpdateState | null>(null)
+
+  useEffect(() => {
+    void window.api.getAppVersion().then(setVersion)
+    return window.api.onUpdateState(setUpdateState)
+  }, [])
+
   useEffect(() => {
     if (!settings) return
     setBaseUrl(settings.baseUrl)
@@ -69,25 +94,25 @@ export function Settings() {
   }
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="max-w-3xl space-y-6">
       <h1 className="text-2xl font-semibold">设置</h1>
 
       {notice && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="glass rounded-2xl border-emerald-200 px-5 py-3.5 text-sm text-emerald-700">
           {notice}
         </div>
       )}
       {failure && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm break-all text-rose-800">
+        <div className="glass rounded-2xl border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
           {failure}
         </div>
       )}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-medium">模型服务</h2>
+      <section className="glass panel">
+        <h2 className="text-base font-semibold">模型服务</h2>
         <div className="mt-4 space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">服务地址</label>
+            <label className="label">服务地址</label>
             <input
               className={inputClass}
               value={baseUrl}
@@ -96,7 +121,7 @@ export function Settings() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">模型</label>
+            <label className="label">模型</label>
             <input
               className={inputClass}
               value={model}
@@ -105,7 +130,7 @@ export function Settings() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">采样温度（0–2）</label>
+            <label className="label">采样温度（0–2）</label>
             <input
               className={inputClass}
               type="number"
@@ -130,9 +155,9 @@ export function Settings() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
+      <section className="glass panel">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-medium">API Key</h2>
+          <h2 className="text-base font-semibold">API Key</h2>
           <span
             className={`rounded-full px-3 py-1 text-xs font-medium ${
               settings?.hasApiKey ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
@@ -176,8 +201,8 @@ export function Settings() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-medium">连通性测试</h2>
+      <section className="glass panel">
+        <h2 className="text-base font-semibold">连通性测试</h2>
         <p className="mt-2 text-sm text-slate-600">
           向模型服务发起一次真实请求，并校验返回的结构化 JSON 是否符合预期。
         </p>
@@ -195,8 +220,8 @@ export function Settings() {
 
         {testResult && (
           <div
-            className={`mt-4 rounded-lg border p-4 ${
-              testResult.ok ? 'border-emerald-200 bg-emerald-50' : 'border-rose-200 bg-rose-50'
+            className={`mt-4 rounded-2xl border p-4 ${
+              testResult.ok ? 'border-emerald-200 bg-emerald-50/80' : 'border-rose-200 bg-rose-50/80'
             }`}
           >
             {testResult.ok ? (
@@ -219,15 +244,15 @@ export function Settings() {
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6">
-        <h2 className="text-base font-medium">联网搜索</h2>
+      <section className="glass panel">
+        <h2 className="text-base font-semibold">联网搜索</h2>
         <p className="mt-2 text-sm text-slate-600">
           启用后，出题前会先检索课程相关资料作为命题依据；不启用则完全依靠模型自身知识出题。
         </p>
 
         <div className="mt-4 space-y-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">搜索服务</label>
+            <label className="label">搜索服务</label>
             <select
               className={inputClass}
               value={searchProvider}
@@ -247,7 +272,7 @@ export function Settings() {
           {searchProvider !== 'none' && (
             <>
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">服务地址</label>
+                <label className="label">服务地址</label>
                 <input
                   className={inputClass}
                   value={searchBaseUrl}
@@ -256,7 +281,7 @@ export function Settings() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">每次检索条数（1–10）</label>
+                <label className="label">每次检索条数（1–10）</label>
                 <input
                   className={inputClass}
                   type="number"
@@ -357,10 +382,10 @@ export function Settings() {
 
                 {searchTestResult && (
                   <div
-                    className={`mt-4 rounded-lg border p-4 ${
+                    className={`mt-4 rounded-2xl border p-4 ${
                       searchTestResult.ok
-                        ? 'border-emerald-200 bg-emerald-50'
-                        : 'border-rose-200 bg-rose-50'
+                        ? 'border-emerald-200 bg-emerald-50/80'
+                        : 'border-rose-200 bg-rose-50/80'
                     }`}
                   >
                     {searchTestResult.ok ? (
@@ -396,6 +421,35 @@ export function Settings() {
             </>
           )}
         </div>
+      </section>
+
+      <section className="glass panel">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold">关于与更新</h2>
+          <span className="text-sm text-slate-500">当前版本 {version}</span>
+        </div>
+        <p className="mt-2 text-sm text-slate-600">
+          启动时会自动检查新版本，下载完成后可在页面顶部提示中重启安装。
+        </p>
+        <div className="mt-4 flex gap-3">
+          <button
+            className={primaryButton}
+            disabled={updateState?.status === 'checking'}
+            onClick={() => void window.api.checkForUpdates()}
+          >
+            {updateState?.status === 'checking' ? '检查中…' : '检查更新'}
+          </button>
+          {updateState?.status === 'downloaded' && (
+            <button className={secondaryButton} onClick={() => void window.api.installUpdate()}>
+              重启并安装
+            </button>
+          )}
+        </div>
+        {updateState && updateText(updateState) !== '' && (
+          <div className="answer-box mt-4 px-4 py-3 text-sm break-all text-slate-700">
+            {updateText(updateState)}
+          </div>
+        )}
       </section>
     </div>
   )

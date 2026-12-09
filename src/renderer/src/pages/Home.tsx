@@ -15,10 +15,10 @@ const STATUS_LABELS: Record<ExamStatus, string> = {
 }
 
 const STATUS_STYLES: Record<ExamStatus, string> = {
-  draft: 'bg-amber-100 text-amber-700',
-  generating: 'bg-sky-100 text-sky-700',
-  ready: 'bg-emerald-100 text-emerald-700',
-  failed: 'bg-rose-100 text-rose-700'
+  draft: 'bg-amber-100/80 text-amber-700',
+  generating: 'bg-sky-100/90 text-sky-700',
+  ready: 'bg-emerald-100/80 text-emerald-700',
+  failed: 'bg-rose-100/80 text-rose-700'
 }
 
 function formatTime(value: string): string {
@@ -26,8 +26,18 @@ function formatTime(value: string): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('zh-CN', { hour12: false })
 }
 
+function greeting(): string {
+  const hour = new Date().getHours()
+  if (hour < 6) return '夜深了，注意休息'
+  if (hour < 11) return '早上好'
+  if (hour < 14) return '中午好'
+  if (hour < 18) return '下午好'
+  return '晚上好'
+}
+
 export function Home({ onCreate, onOpenExam }: HomeProps) {
   const exams = useAppStore((state) => state.exams)
+  const materials = useAppStore((state) => state.materials)
   const loadExams = useAppStore((state) => state.loadExams)
   const removeExam = useAppStore((state) => state.removeExam)
   const hasApiKey = useAppStore((state) => state.settings?.hasApiKey === true)
@@ -47,63 +57,102 @@ export function Home({ onCreate, onOpenExam }: HomeProps) {
     }
   }
 
+  const questionCount = exams.reduce((sum, exam) => sum + exam.questionCount, 0)
+
   return (
-    <div className="max-w-4xl">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">我的试卷</h1>
-          <p className="mt-1 text-sm text-slate-600">生成的试卷会保存在本机，可随时查看与重新生成。</p>
+    <div className="space-y-7">
+      <section className="hero-card rounded-[2rem] px-8 py-8">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="text-sm text-white/80">{greeting()}</p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight">今天想复习哪一门？</h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85">
+              填好课程与考试范围，先联网找资料，再按知识点出题。生成后可以直接在线作答，或者导出成
+              PDF、Word、Markdown。
+            </p>
+          </div>
+          <button
+            onClick={onCreate}
+            className="btn bg-white/95 px-6 py-3 text-indigo-700 shadow-lg hover:bg-white"
+          >
+            生成新试卷
+          </button>
         </div>
-        <button
-          onClick={onCreate}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-500"
-        >
-          新建试卷
-        </button>
-      </div>
+
+        <div className="mt-7 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl bg-white/18 px-4 py-3.5 backdrop-blur-sm">
+            <div className="text-xs text-white/75">试卷</div>
+            <div className="mt-1 text-2xl font-semibold">{exams.length}</div>
+          </div>
+          <div className="rounded-2xl bg-white/18 px-4 py-3.5 backdrop-blur-sm">
+            <div className="text-xs text-white/75">题目</div>
+            <div className="mt-1 text-2xl font-semibold">{questionCount}</div>
+          </div>
+          <div className="rounded-2xl bg-white/18 px-4 py-3.5 backdrop-blur-sm">
+            <div className="text-xs text-white/75">资料</div>
+            <div className="mt-1 text-2xl font-semibold">{materials.length}</div>
+          </div>
+        </div>
+      </section>
 
       {!hasApiKey && (
-        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="glass rounded-2xl border-amber-200/80 px-5 py-3.5 text-sm text-amber-700">
           尚未配置模型 API Key，请先到「设置」页面完成配置。
         </div>
       )}
 
       {error && (
-        <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm break-all text-rose-800">
+        <div className="glass rounded-2xl border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
           {error}
         </div>
       )}
 
-      {exams.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
-          还没有试卷，点击右上角「新建试卷」开始。
+      <section>
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-lg font-semibold text-slate-900">我的试卷</h2>
+          <span className="text-sm text-slate-500">共 {exams.length} 份</span>
         </div>
-      ) : (
-        <ul className="mt-6 space-y-3">
-          {exams.map((exam) => (
-            <li
-              key={exam.id}
-              className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4"
-            >
-              <button onClick={() => onOpenExam(exam.id)} className="min-w-0 flex-1 text-left">
-                <div className="truncate text-base font-medium text-slate-900">{exam.title}</div>
-                <div className="mt-1 text-sm text-slate-600">
-                  {exam.major} · {exam.totalScore} 分 · {exam.questionCount} 题 · {formatTime(exam.createdAt)}
-                </div>
-              </button>
-              <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${STATUS_STYLES[exam.status]}`}>
-                {STATUS_LABELS[exam.status]}
-              </span>
-              <button
-                onClick={() => void handleDelete(exam.id, exam.title)}
-                className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+
+        {exams.length === 0 ? (
+          <div className="glass mt-4 rounded-3xl px-6 py-14 text-center text-sm text-slate-500">
+            还没有试卷，点击上方「生成新试卷」开始。
+          </div>
+        ) : (
+          <ul className="mt-4 grid gap-4 md:grid-cols-2">
+            {exams.map((exam) => (
+              <li
+                key={exam.id}
+                className="glass rounded-3xl p-5 transition hover:-translate-y-0.5 hover:shadow-lg"
               >
-                删除
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+                <div className="flex items-start justify-between gap-3">
+                  <button onClick={() => onOpenExam(exam.id)} className="min-w-0 flex-1 text-left">
+                    <div className="truncate text-base font-medium text-slate-900">{exam.title}</div>
+                    <div className="mt-1 text-xs text-slate-500">
+                      {exam.major} · {formatTime(exam.createdAt)}
+                    </div>
+                  </button>
+                  <span className={`chip shrink-0 ${STATUS_STYLES[exam.status]}`}>
+                    {STATUS_LABELS[exam.status]}
+                  </span>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between">
+                  <div className="flex gap-2 text-xs text-slate-600">
+                    <span className="rounded-full bg-white/70 px-2.5 py-1">{exam.totalScore} 分</span>
+                    <span className="rounded-full bg-white/70 px-2.5 py-1">{exam.questionCount} 题</span>
+                  </div>
+                  <button
+                    onClick={() => void handleDelete(exam.id, exam.title)}
+                    className="text-xs text-slate-400 transition hover:text-rose-600"
+                  >
+                    删除
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   )
 }

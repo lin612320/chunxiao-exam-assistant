@@ -35,21 +35,11 @@ const STATUS_LABELS: Record<Exam['status'], string> = {
 }
 
 const STATUS_STYLES: Record<Exam['status'], string> = {
-  draft: 'bg-slate-100 text-slate-600',
-  generating: 'bg-indigo-100 text-indigo-700',
-  ready: 'bg-emerald-100 text-emerald-700',
-  failed: 'bg-rose-100 text-rose-700'
+  draft: 'bg-white/75 text-slate-600',
+  generating: 'bg-sky-100/90 text-sky-700',
+  ready: 'bg-emerald-100/85 text-emerald-700',
+  failed: 'bg-rose-100/85 text-rose-700'
 }
-
-const secondaryButton =
-  'rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50'
-const primaryButton =
-  'rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50'
-const dangerButton =
-  'rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50'
-const fieldClass =
-  'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none'
-const labelClass = 'mb-1 block text-xs text-slate-500'
 
 function errorMessage(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error)
@@ -84,17 +74,13 @@ function SourceText({ question }: { question: Question }) {
 function QuestionCard({ question, showAnswers }: { question: Question; showAnswers: boolean }) {
   const flagged = question.reviewStatus === 'flagged'
   return (
-    <li
-      className={`rounded-xl border bg-white p-5 ${
-        flagged ? 'border-amber-300' : 'border-slate-200'
-      }`}
-    >
+    <li className={`glass rounded-3xl p-6 ${flagged ? 'border-amber-200' : ''}`}>
       <div className="flex items-start justify-between gap-4">
         <div className="text-sm leading-relaxed text-slate-800">
           <span className="mr-2 font-medium text-slate-500">{question.seq}.</span>
           {question.stem}
         </div>
-        <span className="shrink-0 text-sm text-slate-500">{question.score} 分</span>
+        <span className="chip shrink-0 bg-white/75 text-slate-600">{question.score} 分</span>
       </div>
 
       {question.options && (
@@ -109,7 +95,7 @@ function QuestionCard({ question, showAnswers }: { question: Question; showAnswe
       )}
 
       {showAnswers && (
-        <div className="mt-4 rounded-lg bg-slate-50 p-3 text-sm">
+        <div className="answer-box mt-4 p-4 text-sm">
           <div className="font-medium text-slate-800">答案：{question.answer}</div>
           <div className="mt-1.5 leading-relaxed text-slate-600">解析：{question.explanation}</div>
         </div>
@@ -125,8 +111,8 @@ function QuestionCard({ question, showAnswers }: { question: Question; showAnswe
 
       {question.reviewNote && (
         <div
-          className={`mt-3 rounded-lg px-3 py-2 text-xs ${
-            flagged ? 'bg-amber-50 text-amber-800' : 'bg-slate-50 text-slate-600'
+          className={`mt-3 rounded-2xl px-4 py-2.5 text-xs ${
+            flagged ? 'bg-amber-100/70 text-amber-700' : 'bg-white/60 text-slate-600'
           }`}
         >
           {flagged ? '需要人工确认：' : ''}
@@ -184,20 +170,20 @@ function OptionsField({ question, onChange }: { question: Question; onChange: (n
   }
 
   return (
-    <div className="mt-3">
-      <span className={labelClass}>选项</span>
+    <div className="mt-4">
+      <span className="label">选项</span>
       <div className="space-y-2">
         {options.map((option, index) => (
           <div key={index} className="flex items-center gap-2">
             <span className="w-5 shrink-0 text-sm font-medium text-slate-500">{option.label}.</span>
             <input
-              className={fieldClass}
+              className="field"
               value={option.text}
               onChange={(event) => setText(index, event.target.value)}
             />
             <button
               type="button"
-              className="shrink-0 rounded-lg px-2 py-1 text-sm text-slate-400 transition hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30"
+              className="shrink-0 rounded-full px-2 py-1 text-sm text-slate-400 transition hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-30"
               disabled={options.length <= 2}
               onClick={() => removeOption(index)}
             >
@@ -239,10 +225,10 @@ function AnswerField({ question, onChange }: { question: Question; onChange: (ne
             key={option.label}
             type="button"
             onClick={() => toggle(option.label)}
-            className={`h-8 w-8 rounded-lg border text-sm font-medium transition ${
+            className={`h-9 w-9 rounded-2xl text-sm font-medium transition ${
               picked.includes(option.label)
-                ? 'border-indigo-600 bg-indigo-600 text-white'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                ? 'btn-primary'
+                : 'bg-white/80 text-slate-700 hover:bg-white'
             }`}
           >
             {option.label}
@@ -260,11 +246,7 @@ function AnswerField({ question, onChange }: { question: Question; onChange: (ne
             key={value}
             type="button"
             onClick={() => onChange({ ...question, answer: value })}
-            className={`rounded-lg border px-4 py-1.5 text-sm font-medium transition ${
-              question.answer === value
-                ? 'border-indigo-600 bg-indigo-600 text-white'
-                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
-            }`}
+            className={`btn ${question.answer === value ? 'btn-primary' : 'btn-soft'}`}
           >
             {value}
           </button>
@@ -275,7 +257,7 @@ function AnswerField({ question, onChange }: { question: Question; onChange: (ne
 
   return (
     <textarea
-      className={fieldClass}
+      className="field"
       rows={2}
       value={question.answer}
       onChange={(event) => onChange({ ...question, answer: event.target.value })}
@@ -306,7 +288,7 @@ function QuestionEditor({
       onDragEnd={() => setDragEnabled(false)}
       onDragOver={(event) => event.preventDefault()}
       onDrop={onDrop}
-      className={`rounded-xl border bg-white p-5 ${dirty ? 'border-indigo-300' : 'border-slate-200'}`}
+      className={`glass-strong rounded-3xl p-6 ${dirty ? 'ring-2 ring-indigo-300' : ''}`}
     >
       <div className="flex items-center gap-2">
         <span
@@ -318,26 +300,26 @@ function QuestionEditor({
           ⠿
         </span>
         <span className="text-sm font-medium text-slate-500">{question.seq}.</span>
-        <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+        <span className="chip bg-indigo-100/80 text-indigo-700">
           {QUESTION_TYPE_LABELS[question.type]}
         </span>
-        <label className="ml-auto flex items-center gap-2 text-sm text-slate-600">
+        <label className="ml-auto flex shrink-0 items-center gap-2 text-sm whitespace-nowrap text-slate-600">
           分值
           <input
             type="number"
             min="0.5"
             step="0.5"
-            className="w-20 rounded-lg border border-slate-300 px-2 py-1 text-sm focus:border-indigo-500 focus:outline-none"
+            className="field w-20"
             value={question.score}
             onChange={(event) => onChange({ ...question, score: Number(event.target.value) })}
           />
         </label>
       </div>
 
-      <div className="mt-3">
-        <span className={labelClass}>题干</span>
+      <div className="mt-4">
+        <span className="label">题干</span>
         <textarea
-          className={fieldClass}
+          className="field"
           rows={3}
           value={question.stem}
           onChange={(event) => onChange({ ...question, stem: event.target.value })}
@@ -346,34 +328,34 @@ function QuestionEditor({
 
       {isChoice && <OptionsField question={question} onChange={onChange} />}
 
-      <div className="mt-3">
-        <span className={labelClass}>答案</span>
+      <div className="mt-4">
+        <span className="label">答案</span>
         <AnswerField question={question} onChange={onChange} />
       </div>
 
-      <div className="mt-3">
-        <span className={labelClass}>解析</span>
+      <div className="mt-4">
+        <span className="label">解析</span>
         <textarea
-          className={fieldClass}
+          className="field"
           rows={3}
           value={question.explanation}
           onChange={(event) => onChange({ ...question, explanation: event.target.value })}
         />
       </div>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <div>
-          <span className={labelClass}>知识点</span>
+          <span className="label">知识点</span>
           <input
-            className={fieldClass}
+            className="field"
             value={question.knowledgePoints[0] ?? ''}
             onChange={(event) => onChange({ ...question, knowledgePoints: [event.target.value] })}
           />
         </div>
         <div>
-          <span className={labelClass}>难度</span>
+          <span className="label">难度</span>
           <select
-            className={fieldClass}
+            className="field"
             value={question.difficulty}
             onChange={(event) =>
               onChange({ ...question, difficulty: event.target.value as Question['difficulty'] })
@@ -388,23 +370,23 @@ function QuestionEditor({
         </div>
       </div>
 
-      <div className="mt-3 text-xs text-slate-500">
+      <div className="mt-4 text-xs text-slate-500">
         来源：<SourceText question={question} />
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button type="button" className={primaryButton} disabled={!dirty || busy} onClick={onSave}>
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <button type="button" className="btn btn-primary" disabled={!dirty || busy} onClick={onSave}>
           保存
         </button>
         <button
           type="button"
-          className={secondaryButton}
+          className="btn btn-soft"
           disabled={busy}
           onClick={() => setFeedbackOpen((open) => !open)}
         >
           重新生成
         </button>
-        <button type="button" className={dangerButton} disabled={busy} onClick={onDelete}>
+        <button type="button" className="btn btn-danger" disabled={busy} onClick={onDelete}>
           删除
         </button>
         {busy && <span className="text-xs text-slate-500">处理中…</span>}
@@ -413,14 +395,14 @@ function QuestionEditor({
       {feedbackOpen && (
         <div className="mt-3 flex gap-2">
           <input
-            className={fieldClass}
+            className="field"
             placeholder="可选：告诉模型希望怎么改，例如「选项太简单」"
             value={feedback}
             onChange={(event) => setFeedback(event.target.value)}
           />
           <button
             type="button"
-            className={`${primaryButton} shrink-0`}
+            className="btn btn-primary shrink-0"
             disabled={busy}
             onClick={() => {
               onRegenerate(feedback)
@@ -582,9 +564,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
     reordered.splice(targetIndex, 0, moved)
     const renumbered = reordered.map((item, index) => ({ ...item, seq: index + 1 }))
     setItems(renumbered)
-    setSaved((prev) =>
-      renumbered.map((item) => prev.find((origin) => origin.id === item.id) ?? item)
-    )
+    setSaved((prev) => renumbered.map((item) => prev.find((origin) => origin.id === item.id) ?? item))
     setEditError(null)
     try {
       await window.api.reorderQuestions(
@@ -611,9 +591,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
     setExportMessage(null)
     try {
       const path = await window.api.exportExam(examId, exportFormat, exportVariant)
-      setExportMessage(
-        path ? { ok: true, text: `已导出到 ${path}` } : { ok: false, text: '已取消导出' }
-      )
+      setExportMessage(path ? { ok: true, text: `已导出到 ${path}` } : { ok: false, text: '已取消导出' })
     } catch (error) {
       setExportMessage({ ok: false, text: errorMessage(error) })
     } finally {
@@ -641,43 +619,41 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
   const editingScore = items.reduce((sum, question) => sum + question.score, 0)
 
   return (
-    <div className="max-w-4xl">
-      <button className="text-sm text-slate-600 transition hover:text-slate-900" onClick={onBack}>
+    <div className="max-w-4xl space-y-6">
+      <button className="btn btn-soft" onClick={onBack}>
         ← 返回试卷列表
       </button>
 
-      <div className="mt-3 flex items-start justify-between gap-4">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold">{current.title}</h1>
-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[current.status]}`}>
-              {STATUS_LABELS[current.status]}
-            </span>
+            <span className={`chip ${STATUS_STYLES[current.status]}`}>{STATUS_LABELS[current.status]}</span>
           </div>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-slate-600">
             {current.spec.major} · {current.spec.course} · 满分 {current.spec.totalScore} 分 ·{' '}
             {current.spec.durationMinutes} 分钟 · 共 {current.questions.length} 题 · 合计 {totalScore} 分
           </p>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
           {editing ? (
-            <button className={primaryButton} onClick={() => void finishEditing()}>
+            <button className="btn btn-primary" onClick={() => void finishEditing()}>
               完成编辑
             </button>
           ) : (
             <>
-              <button className={secondaryButton} onClick={() => setShowAnswers(!showAnswers)}>
+              <button className="btn btn-soft" onClick={() => setShowAnswers(!showAnswers)}>
                 {showAnswers ? '隐藏答案' : '显示答案'}
               </button>
               <button
-                className={secondaryButton}
+                className="btn btn-soft"
                 disabled={current.status === 'generating' || current.questions.length === 0}
                 onClick={startEditing}
               >
                 编辑试卷
               </button>
               <button
-                className={secondaryButton}
+                className="btn btn-soft"
                 disabled={starting || current.status === 'generating'}
                 onClick={() => void handleRegenerate()}
               >
@@ -689,45 +665,45 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
       </div>
 
       {current.status === 'generating' && (
-        <div className="mt-5 rounded-xl border border-indigo-200 bg-indigo-50 p-5">
-          <div className="flex items-center justify-between text-sm text-indigo-900">
+        <div className="glass rounded-3xl p-6">
+          <div className="flex items-center justify-between text-sm text-slate-700">
             <span>{current.progressStep || '正在准备…'}</span>
-            <span>
+            <span className="tabular-nums text-slate-500">
               {current.progressDone} / {current.progressTotal}
             </span>
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-indigo-100">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/80">
             <div
-              className="h-full rounded-full bg-indigo-600 transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
-          <p className="mt-3 text-xs text-indigo-700">
+          <p className="mt-3 text-xs text-slate-500">
             生成过程包含命题、格式校验、查重和审校四个阶段，请稍候。
           </p>
         </div>
       )}
 
       {current.status === 'failed' && (
-        <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
+        <div className="glass rounded-3xl border-rose-200 p-6 text-sm text-rose-700">
           <div className="font-medium">生成失败</div>
           <div className="mt-1 break-all">{current.error ?? '未知错误'}</div>
         </div>
       )}
 
       {current.status === 'draft' && (
-        <div className="mt-5 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
+        <div className="glass rounded-3xl p-6 text-sm text-slate-600">
           蓝图已保存，尚未生成题目。点击右上角「重新生成」开始出题。
         </div>
       )}
 
       {!editing && current.questions.length > 0 && (
-        <div className="mt-5 rounded-xl border border-slate-200 bg-white p-5">
+        <div className="glass rounded-3xl p-6">
           <div className="flex flex-wrap items-end gap-3">
             <div>
-              <span className={labelClass}>格式</span>
+              <span className="label">格式</span>
               <select
-                className={fieldClass}
+                className="field"
                 value={exportFormat}
                 onChange={(event) => setExportFormat(event.target.value as ExportFormat)}
               >
@@ -739,9 +715,9 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
               </select>
             </div>
             <div>
-              <span className={labelClass}>内容</span>
+              <span className="label">内容</span>
               <select
-                className={fieldClass}
+                className="field"
                 value={exportVariant}
                 onChange={(event) => setExportVariant(event.target.value as ExportVariant)}
               >
@@ -752,10 +728,10 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
                 ))}
               </select>
             </div>
-            <button className={primaryButton} disabled={exporting} onClick={() => void handleExport()}>
+            <button className="btn btn-soft" disabled={exporting} onClick={() => void handleExport()}>
               {exporting ? '正在导出…' : '导出试卷'}
             </button>
-            <button className={primaryButton} onClick={() => void handleStartAttempt()}>
+            <button className="btn btn-primary" onClick={() => void handleStartAttempt()}>
               开始答题
             </button>
           </div>
@@ -772,8 +748,8 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
       )}
 
       {!editing && attempts.length > 0 && (
-        <div className="mt-5 rounded-xl border border-slate-200 bg-white p-5">
-          <div className="text-base font-medium">答题记录</div>
+        <div className="glass rounded-3xl p-6">
+          <div className="text-base font-semibold">答题记录</div>
           <ul className="mt-3 space-y-2 text-sm">
             {attempts.map((attempt) => (
               <li key={attempt.id} className="flex items-center justify-between gap-4">
@@ -804,12 +780,12 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
       )}
 
       {editing ? (
-        <div className="mt-5">
-          <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4">
+        <div className="space-y-4">
+          <div className="glass flex flex-wrap items-end gap-3 rounded-3xl p-5">
             <div>
-              <span className={labelClass}>题型</span>
+              <span className="label">题型</span>
               <select
-                className={fieldClass}
+                className="field"
                 value={newType}
                 onChange={(event) => setNewType(event.target.value as QuestionType)}
               >
@@ -821,17 +797,17 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
               </select>
             </div>
             <div>
-              <span className={labelClass}>分值</span>
+              <span className="label">分值</span>
               <input
                 type="number"
                 min="0.5"
                 step="0.5"
-                className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                className="field w-24"
                 value={newScore}
                 onChange={(event) => setNewScore(event.target.value)}
               />
             </div>
-            <button className={primaryButton} disabled={adding} onClick={() => void handleAdd()}>
+            <button className="btn btn-primary" disabled={adding} onClick={() => void handleAdd()}>
               {adding ? '正在出题…' : '添加题目'}
             </button>
             <span className="text-xs text-slate-500">
@@ -840,12 +816,12 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
           </div>
 
           {editError && (
-            <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            <div className="glass rounded-2xl border-rose-200 px-4 py-3 text-sm text-rose-700">
               {editError}
             </div>
           )}
 
-          <ul className="mt-4 space-y-3">
+          <ul className="space-y-4">
             {items.map((question, index) => (
               <QuestionEditor
                 key={question.id}
@@ -869,8 +845,8 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
       ) : (
         <>
           {current.sources.length > 0 && (
-            <details className="mt-5 rounded-xl border border-slate-200 bg-white p-5">
-              <summary className="cursor-pointer text-base font-medium">
+            <details className="glass rounded-3xl p-6">
+              <summary className="cursor-pointer text-base font-semibold">
                 联网参考资料
                 <span className="ml-2 text-sm font-normal text-slate-500">共 {current.sources.length} 条</span>
               </summary>
@@ -893,14 +869,14 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
           )}
 
           {groups.length > 0 && (
-            <div className="mt-6 space-y-6">
+            <div className="space-y-7">
               {groups.map((group) => (
                 <section key={group.type}>
-                  <h2 className="mb-3 text-base font-medium">
-                    {QUESTION_TYPE_LABELS[group.type]}
-                    <span className="ml-2 text-sm font-normal text-slate-500">共 {group.items.length} 题</span>
-                  </h2>
-                  <ul className="space-y-3">
+                  <div className="mb-3 flex items-center gap-3">
+                    <h2 className="text-base font-semibold">{QUESTION_TYPE_LABELS[group.type]}</h2>
+                    <span className="chip bg-white/70 text-slate-500">共 {group.items.length} 题</span>
+                  </div>
+                  <ul className="space-y-4">
                     {group.items.map((question) => (
                       <QuestionCard key={question.id} question={question} showAnswers={showAnswers} />
                     ))}
