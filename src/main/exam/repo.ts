@@ -207,11 +207,13 @@ export function insertQuestion(examId: string, question: Omit<Question, 'id'>): 
 export function updateQuestion(question: Question): void {
   getDb()
     .prepare(
-      `UPDATE questions SET stem = ?, options_json = ?, answer = ?, explanation = ?,
+      `UPDATE questions SET type = ?, score = ?, stem = ?, options_json = ?, answer = ?, explanation = ?,
          knowledge_points_json = ?, difficulty = ?, source_kind = ?, source_ref = ?,
          review_status = ?, review_note = ? WHERE id = ?`
     )
     .run(
+      question.type,
+      question.score,
       question.stem,
       question.options ? JSON.stringify(question.options) : null,
       question.answer,
@@ -231,4 +233,22 @@ export function listQuestions(examId: string): Question[] {
     .prepare('SELECT * FROM questions WHERE exam_id = ? ORDER BY seq')
     .all(examId) as QuestionRow[]
   return rows.map(mapQuestion)
+}
+
+export function deleteQuestion(id: string): void {
+  getDb().prepare('DELETE FROM questions WHERE id = ?').run(id)
+}
+
+export function reorderQuestions(examId: string, orderedIds: string[]): void {
+  const update = getDb().prepare('UPDATE questions SET seq = ? WHERE id = ? AND exam_id = ?')
+  getDb().transaction(() => {
+    orderedIds.forEach((id, index) => update.run(index + 1, id, examId))
+  })()
+}
+
+export function nextQuestionSeq(examId: string): number {
+  const row = getDb()
+    .prepare('SELECT coalesce(max(seq), 0) AS max_seq FROM questions WHERE exam_id = ?')
+    .get(examId) as { max_seq: number }
+  return row.max_seq + 1
 }

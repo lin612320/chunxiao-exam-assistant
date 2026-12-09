@@ -5,6 +5,8 @@ import type {
   ExamSpec,
   ExamSummary,
   MaterialSummary,
+  Question,
+  QuestionType,
   SearchSettings,
   SearchSettingsView,
   SearchTestResult
@@ -27,6 +29,11 @@ export const IPC = {
   examSaveBlueprint: 'exam:save-blueprint',
   examGenerate: 'exam:generate',
   examDelete: 'exam:delete',
+  examQuestionUpdate: 'exam:question:update',
+  examQuestionDelete: 'exam:question:delete',
+  examQuestionReorder: 'exam:question:reorder',
+  examQuestionAdd: 'exam:question:add',
+  examQuestionRegenerate: 'exam:question:regenerate',
   materialList: 'material:list',
   materialPick: 'material:pick',
   materialUpload: 'material:upload',
@@ -50,6 +57,11 @@ export type Api = {
   saveBlueprint(id: string, blueprint: BlueprintItem[]): Promise<void>
   generateExam(id: string): Promise<void>
   deleteExam(id: string): Promise<void>
+  updateQuestion(examId: string, question: Question): Promise<Question>
+  deleteQuestion(examId: string, questionId: string): Promise<void>
+  reorderQuestions(examId: string, orderedIds: string[]): Promise<void>
+  addQuestion(examId: string, type: QuestionType, score: number): Promise<Question>
+  regenerateQuestion(examId: string, questionId: string, feedback?: string): Promise<Question>
   listMaterials(): Promise<MaterialSummary[]>
   pickMaterialFiles(): Promise<string[]>
   uploadMaterials(paths: string[]): Promise<MaterialSummary[]>

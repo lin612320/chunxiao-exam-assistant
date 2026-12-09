@@ -1,8 +1,23 @@
 import { ipcMain } from 'electron'
 import { IPC } from '../shared/api'
-import { BlueprintItemSchema, ExamSpecSchema, SearchSettingsSchema } from '../shared/exam'
+import {
+  AddQuestionSchema,
+  BlueprintItemSchema,
+  ExamSpecSchema,
+  QuestionSchema,
+  SearchSettingsSchema
+} from '../shared/exam'
 import { LlmSettingsSchema } from '../shared/types'
-import { createExam, generateExam, saveBlueprint } from './exam/pipeline'
+import {
+  addQuestion,
+  createExam,
+  editQuestion,
+  generateExam,
+  moveQuestions,
+  regenerateQuestion,
+  removeQuestion,
+  saveBlueprint
+} from './exam/pipeline'
 import { deleteExam, getExam, listExams } from './exam/repo'
 import { testConnection } from './llm/ping'
 import { pickMaterialFiles, uploadMaterials } from './materials'
@@ -18,6 +33,12 @@ function requireText(value: unknown, label: string): string {
   return value.trim()
 }
 
+function parse<T>(schema: z.ZodType<T>, value: unknown): T {
+  const result = schema.safeParse(value)
+  if (!result.success) throw new Error(result.error.issues[0].message)
+  return result.data
+}
+
 export function registerIpc(): void {
   ipcMain.handle(IPC.settingsGet, () => ({
     ...getLlmSettings(),
@@ -25,7 +46,7 @@ export function registerIpc(): void {
   }))
 
   ipcMain.handle(IPC.settingsSet, (_event, payload: unknown) => {
-    setLlmSettings(LlmSettingsSchema.parse(payload))
+    setLlmSettings(parse(LlmSettingsSchema, payload))
   })
 
   ipcMain.handle(IPC.apiKeySet, (_event, key: unknown) => {
@@ -44,7 +65,7 @@ export function registerIpc(): void {
   }))
 
   ipcMain.handle(IPC.searchSettingsSet, (_event, payload: unknown) => {
-    setSearchSettings(SearchSettingsSchema.parse(payload))
+    setSearchSettings(parse(SearchSettingsSchema, payload))
   })
 
   ipcMain.handle(IPC.searchApiKeySet, (_event, key: unknown) => {
@@ -59,12 +80,12 @@ export function registerIpc(): void {
 
   ipcMain.handle(IPC.examList, () => listExams())
 
-  ipcMain.handle(IPC.examCreate, (_event, payload: unknown) => createExam(ExamSpecSchema.parse(payload)))
+  ipcMain.handle(IPC.examCreate, (_event, payload: unknown) => createExam(parse(ExamSpecSchema, payload)))
 
   ipcMain.handle(IPC.examGet, (_event, id: unknown) => getExam(requireText(id, '试卷 ID ')))
 
   ipcMain.handle(IPC.examSaveBlueprint, (_event, id: unknown, blueprint: unknown) => {
-    saveBlueprint(requireText(id, '试卷 ID '), z.array(BlueprintItemSchema).parse(blueprint))
+    saveBlueprint(requireText(id, '试卷 ID '), parse(z.array(BlueprintItemSchema), blueprint))
   })
 
   ipcMain.handle(IPC.examGenerate, (_event, id: unknown) => {
@@ -75,12 +96,39 @@ export function registerIpc(): void {
     deleteExam(requireText(id, '试卷 ID '))
   })
 
+  ipcMain.handle(IPC.examQuestionUpdate, (_event, id: unknown, question: unknown) =>
+    editQuestion(requireText(id, '试卷 ID '), parse(QuestionSchema, question))
+  )
+
+  ipcMain.handle(IPC.examQuestionDelete, (_event, id: unknown, questionId: unknown) => {
+    removeQuestion(requireText(id, '试卷 ID '), requireText(questionId, '题目 ID '))
+  })
+
+  ipcMain.handle(IPC.examQuestionReorder, (_event, id: unknown, orderedIds: unknown) => {
+    moveQuestions(requireText(id, '试卷 ID '), parse(z.array(z.string().min(1)), orderedIds))
+  })
+
+  ipcMain.handle(IPC.examQuestionAdd, (_event, id: unknown, payload: unknown) => {
+    const { type, score } = parse(AddQuestionSchema, payload)
+    return addQuestion(requireText(id, '试卷 ID '), type, score)
+  })
+
+  ipcMain.handle(
+    IPC.examQuestionRegenerate,
+    (_event, id: unknown, questionId: unknown, feedback: unknown) =>
+      regenerateQuestion(
+        requireText(id, '试卷 ID '),
+        requireText(questionId, '题目 ID '),
+        typeof feedback === 'string' ? feedback : undefined
+      )
+  )
+
   ipcMain.handle(IPC.materialList, () => listMaterials())
 
   ipcMain.handle(IPC.materialPick, () => pickMaterialFiles())
 
   ipcMain.handle(IPC.materialUpload, (_event, paths: unknown) =>
-    uploadMaterials(z.array(z.string().min(1)).parse(paths))
+    uploadMaterials(parse(z.array(z.string().min(1)), paths))
   )
 
   ipcMain.handle(IPC.materialDelete, (_event, id: unknown) => {

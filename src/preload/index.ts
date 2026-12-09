@@ -18,6 +18,16 @@ const api: Api = {
   saveBlueprint: (id, blueprint) => ipcRenderer.invoke(IPC.examSaveBlueprint, id, blueprint),
   generateExam: (id) => ipcRenderer.invoke(IPC.examGenerate, id),
   deleteExam: (id) => ipcRenderer.invoke(IPC.examDelete, id),
+  updateQuestion: (examId, question) =>
+    ipcRenderer.invoke(IPC.examQuestionUpdate, examId, question),
+  deleteQuestion: (examId, questionId) =>
+    ipcRenderer.invoke(IPC.examQuestionDelete, examId, questionId),
+  reorderQuestions: (examId, orderedIds) =>
+    ipcRenderer.invoke(IPC.examQuestionReorder, examId, orderedIds),
+  addQuestion: (examId, type, score) =>
+    ipcRenderer.invoke(IPC.examQuestionAdd, examId, { type, score }),
+  regenerateQuestion: (examId, questionId, feedback) =>
+    ipcRenderer.invoke(IPC.examQuestionRegenerate, examId, questionId, feedback),
   listMaterials: () => ipcRenderer.invoke(IPC.materialList),
   pickMaterialFiles: () => ipcRenderer.invoke(IPC.materialPick),
   uploadMaterials: (paths) => ipcRenderer.invoke(IPC.materialUpload, paths),

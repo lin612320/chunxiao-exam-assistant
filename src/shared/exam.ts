@@ -79,7 +79,8 @@ export type BlueprintItem = z.infer<typeof BlueprintItemSchema>
 
 export type SearchResult = { title: string; url: string; snippet: string }
 
-export type SourceKind = 'web' | 'material' | 'model'
+export const SOURCE_KINDS = ['web', 'material', 'model'] as const
+export type SourceKind = (typeof SOURCE_KINDS)[number]
 
 export type MaterialSummary = {
   id: string
@@ -98,24 +99,38 @@ export type MaterialExcerpt = {
   text: string
 }
 
-export type Option = { label: string; text: string }
+export const OptionSchema = z.object({
+  label: z.string().min(1),
+  text: z.string().min(1, '选项内容不能为空')
+})
 
-export type Question = {
-  id: string
-  seq: number
-  type: QuestionType
-  score: number
-  stem: string
-  options: Option[] | null
-  answer: string
-  explanation: string
-  knowledgePoints: string[]
-  difficulty: Difficulty
-  sourceKind: SourceKind
-  sourceRef: string | null
-  reviewStatus: 'ok' | 'flagged'
-  reviewNote: string | null
-}
+export type Option = z.infer<typeof OptionSchema>
+
+export const QuestionSchema = z.object({
+  id: z.string().min(1),
+  seq: z.number().int().positive(),
+  type: z.enum(QUESTION_TYPES),
+  score: z.number().positive('分值必须大于 0'),
+  stem: z.string().min(1, '题干不能为空'),
+  options: z.array(OptionSchema).nullable(),
+  answer: z.string().min(1, '答案不能为空'),
+  explanation: z.string().min(1, '解析不能为空'),
+  knowledgePoints: z.array(z.string().min(1)).min(1, '至少填写一个知识点'),
+  difficulty: z.enum(DIFFICULTIES),
+  sourceKind: z.enum(SOURCE_KINDS),
+  sourceRef: z.string().nullable(),
+  reviewStatus: z.enum(['ok', 'flagged']),
+  reviewNote: z.string().nullable()
+})
+
+export type Question = z.infer<typeof QuestionSchema>
+
+export const AddQuestionSchema = z.object({
+  type: z.enum(QUESTION_TYPES),
+  score: z.number().positive('分值必须大于 0')
+})
+
+export type AddQuestionInput = z.infer<typeof AddQuestionSchema>
 
 export type ExamStatus = 'draft' | 'generating' | 'ready' | 'failed'
 

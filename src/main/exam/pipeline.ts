@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import type {
   BlueprintItem,
+  Difficulty,
   Exam,
   ExamSpec,
   GeneratedQuestion,
   Option,
   Question,
+  QuestionType,
   SearchResult
 } from '../../shared/exam'
 import { retrieveExcerpts } from '../materials/retrieve'
@@ -17,10 +19,13 @@ import { buildReferences, buildSearchQueries, type Reference } from './context'
 import { generateForSlots } from './generate'
 import {
   clearQuestions,
+  deleteQuestion,
   getExam,
   insertExam,
   insertQuestion,
   listQuestions,
+  nextQuestionSeq,
+  reorderQuestions,
   setExamBlueprint,
   setExamProgress,
   setExamStatus,
@@ -296,4 +301,166 @@ export async function generateExam(id: string): Promise<void> {
   } finally {
     running.delete(id)
   }
+}
+
+function requireExam(id: string): Exam {
+  const exam = getExam(id)
+  if (!exam) throw new Error('试卷不存在')
+  return exam
+}
+
+function renumberQuestions(examId: string): void {
+  reorderQuestions(
+    examId,
+    listQuestions(examId).map((question) => question.id)
+  )
+}
+
+function leastUsedKnowledgePoint(exam: Exam): string {
+  const counts = new Map<string, number>()
+  for (const slot of exam.blueprint) {
+    if (slot.knowledgePoint.trim() !== '') counts.set(slot.knowledgePoint, 0)
+  }
+  for (const question of exam.questions) {
+    for (const point of question.knowledgePoints) {
+      if (counts.has(point)) counts.set(point, (counts.get(point) ?? 0) + 1)
+    }
+  }
+
+  let best = ''
+  let bestCount = Number.POSITIVE_INFINITY
+  for (const [point, count] of counts) {
+    if (count < bestCount) {
+      best = point
+      bestCount = count
+    }
+  }
+  return best || exam.spec.course
+}
+
+export function editQuestion(examId: string, question: Question): Question {
+  const exam = requireExam(examId)
+  const existing = exam.questions.find((item) => item.id === question.id)
+  if (!existing) throw new Error('题目不存在')
+
+  const stem = question.stem.trim()
+  const options = normalizeOptions(question.options)
+  const answer = normalizeAnswer(question.type, question.answer)
+  const explanation = question.explanation.trim()
+  const problem = validateQuestion(question.type, { stem, options, answer, explanation })
+  if (problem) throw new Error(problem)
+
+  const knowledgePoints = question.knowledgePoints.map((point) => point.trim()).filter(Boolean)
+  if (knowledgePoints.length === 0) throw new Error('至少填写一个知识点')
+
+  const next: Question = {
+    ...question,
+    seq: existing.seq,
+    stem,
+    options,
+    answer,
+    explanation,
+    knowledgePoints,
+    reviewStatus: 'ok',
+    reviewNote: null
+  }
+  updateQuestion(next)
+  return next
+}
+
+export function removeQuestion(examId: string, questionId: string): void {
+  const exam = requireExam(examId)
+  if (!exam.questions.some((item) => item.id === questionId)) throw new Error('题目不存在')
+  deleteQuestion(questionId)
+  renumberQuestions(examId)
+}
+
+export function moveQuestions(examId: string, orderedIds: string[]): void {
+  const exam = requireExam(examId)
+  const known = new Set(exam.questions.map((question) => question.id))
+  if (orderedIds.length !== known.size || new Set(orderedIds).size !== orderedIds.length) {
+    throw new Error('排序列表与试卷题目不一致')
+  }
+  if (orderedIds.some((id) => !known.has(id))) throw new Error('排序列表与试卷题目不一致')
+  reorderQuestions(examId, orderedIds)
+}
+
+export async function addQuestion(
+  examId: string,
+  type: QuestionType,
+  score: number
+): Promise<Question> {
+  const exam = requireExam(examId)
+  const llm = requireCredentials()
+  const slot: BlueprintItem = {
+    id: randomUUID(),
+    type,
+    score,
+    chapter: '',
+    knowledgePoint: leastUsedKnowledgePoint(exam),
+    difficulty: exam.spec.difficulty === 'mixed' ? 'medium' : (exam.spec.difficulty as Difficulty)
+  }
+
+  const references = buildReferencesFor({
+    spec: exam.spec,
+    sources: exam.sources,
+    queries: [`${exam.spec.course} ${slot.knowledgePoint}`]
+  })
+  const [generated] = await generateForSlots({ spec: exam.spec, slots: [slot], references, llm })
+  const draft = await regenerateUntilValid({
+    spec: exam.spec,
+    sources: exam.sources,
+    llm,
+    slot,
+    draft: toDraft(slot, generated, references)
+  })
+
+  return insertQuestion(examId, toQuestion(nextQuestionSeq(examId), slot, draft))
+}
+
+export async function regenerateQuestion(
+  examId: string,
+  questionId: string,
+  feedback?: string
+): Promise<Question> {
+  const exam = requireExam(examId)
+  const question = exam.questions.find((item) => item.id === questionId)
+  if (!question) throw new Error('题目不存在')
+
+  const llm = requireCredentials()
+  const slot: BlueprintItem = {
+    id: question.id,
+    type: question.type,
+    score: question.score,
+    chapter: '',
+    knowledgePoint: question.knowledgePoints[0] ?? exam.spec.course,
+    difficulty: question.difficulty
+  }
+
+  const references = buildReferencesFor({
+    spec: exam.spec,
+    sources: exam.sources,
+    queries: [`${exam.spec.course} ${slot.knowledgePoint}`]
+  })
+  const notes = [`请换一个角度重新命题，不要与原题重复。原题题干：${question.stem}`]
+  if (feedback?.trim()) notes.push(`用户意见：${feedback.trim()}`)
+
+  const [generated] = await generateForSlots({
+    spec: exam.spec,
+    slots: [slot],
+    references,
+    llm,
+    feedback: notes.join('\n')
+  })
+  const draft = await regenerateUntilValid({
+    spec: exam.spec,
+    sources: exam.sources,
+    llm,
+    slot,
+    draft: toDraft(slot, generated, references)
+  })
+
+  const next: Question = { ...question, ...toQuestion(question.seq, slot, draft) }
+  updateQuestion(next)
+  return next
 }
