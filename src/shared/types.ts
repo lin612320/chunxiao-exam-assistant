@@ -22,3 +22,12 @@ export const PingSchema = z.object({
   status: z.literal('ok'),
   echo: z.string()
 })
+
+export type UpdateState =
+  | { status: 'idle' }
+  | { status: 'checking' }
+  | { status: 'available'; version: string }
+  | { status: 'downloading'; percent: number }
+  | { status: 'downloaded'; version: string }
+  | { status: 'up-to-date'; version: string }
+  | { status: 'error'; message: string }

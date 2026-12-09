@@ -1,4 +1,4 @@
-import type { ConnectionTestResult, LlmSettings, SettingsView } from './types'
+import type { ConnectionTestResult, LlmSettings, SettingsView, UpdateState } from './types'
 import type {
   Attempt,
   AttemptSummary,
@@ -50,7 +50,11 @@ export const IPC = {
   materialList: 'material:list',
   materialPick: 'material:pick',
   materialUpload: 'material:upload',
-  materialDelete: 'material:delete'
+  materialDelete: 'material:delete',
+  appVersion: 'app:version',
+  updateCheck: 'update:check',
+  updateInstall: 'update:install',
+  updateState: 'update:state'
 } as const
 
 export type Api = {
@@ -87,4 +91,8 @@ export type Api = {
   pickMaterialFiles(): Promise<string[]>
   uploadMaterials(paths: string[]): Promise<MaterialSummary[]>
   deleteMaterial(id: string): Promise<void>
+  getAppVersion(): Promise<string>
+  checkForUpdates(): Promise<void>
+  installUpdate(): Promise<void>
+  onUpdateState(listener: (state: UpdateState) => void): () => void
 }

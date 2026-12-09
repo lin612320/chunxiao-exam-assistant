@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC, type Api } from '../shared/api'
+import type { UpdateState } from '../shared/types'
 
 const api: Api = {
   getSettings: () => ipcRenderer.invoke(IPC.settingsGet),
@@ -42,7 +43,15 @@ const api: Api = {
   listMaterials: () => ipcRenderer.invoke(IPC.materialList),
   pickMaterialFiles: () => ipcRenderer.invoke(IPC.materialPick),
   uploadMaterials: (paths) => ipcRenderer.invoke(IPC.materialUpload, paths),
-  deleteMaterial: (id) => ipcRenderer.invoke(IPC.materialDelete, id)
+  deleteMaterial: (id) => ipcRenderer.invoke(IPC.materialDelete, id),
+  getAppVersion: () => ipcRenderer.invoke(IPC.appVersion),
+  checkForUpdates: () => ipcRenderer.invoke(IPC.updateCheck),
+  installUpdate: () => ipcRenderer.invoke(IPC.updateInstall),
+  onUpdateState: (listener) => {
+    const handler = (_event: Electron.IpcRendererEvent, state: UpdateState): void => listener(state)
+    ipcRenderer.on(IPC.updateState, handler)
+    return () => ipcRenderer.removeListener(IPC.updateState, handler)
+  }
 }
 
 contextBridge.exposeInMainWorld('api', api)

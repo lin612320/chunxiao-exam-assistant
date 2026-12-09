@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron'
+import { app, ipcMain } from 'electron'
 import { IPC } from '../shared/api'
 import {
   AddQuestionSchema,
@@ -38,6 +38,7 @@ import { SEARCH_API_KEY_SECRET, testSearch } from './search'
 import { getSearchSettings, setSearchSettings } from './search/settings'
 import { API_KEY_SECRET, clearSecret, hasSecret, setSecret } from './secret'
 import { getLlmSettings, setLlmSettings } from './settings'
+import { checkForUpdates, installUpdate } from './updater'
 import { z } from 'zod'
 
 function requireText(value: unknown, label: string): string {
@@ -185,5 +186,15 @@ export function registerIpc(): void {
 
   ipcMain.handle(IPC.materialDelete, (_event, id: unknown) => {
     deleteMaterial(requireText(id, '资料 ID '))
+  })
+
+  ipcMain.handle(IPC.appVersion, () => app.getVersion())
+
+  ipcMain.handle(IPC.updateCheck, () => {
+    checkForUpdates()
+  })
+
+  ipcMain.handle(IPC.updateInstall, () => {
+    installUpdate()
   })
 }

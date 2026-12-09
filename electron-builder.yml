@@ -1,0 +1,34 @@
+appId: com.chunxiao.exam.assistant
+productName: 春晓考试助手
+directories:
+  output: release
+  buildResources: build
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintrc.cjs,.prettierrc,.prettierignore,.editorconfig,.eslintignore}'
+  - '!{tsconfig.json,tsconfig.*.json}'
+  - '!{.env,.env.*,.npmrc}'
+  - '!build/*'
+asarUnpack:
+  - node_modules/better-sqlite3/prebuilds/**/*
+npmRebuild: false
+artifactName: ${name}-${version}-${arch}.${ext}
+win:
+  icon: build/icon.ico
+  target:
+    - nsis
+    - zip
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: 春晓考试助手
+  installerLanguages:
+    - zh_CN
+  language: '2052'
+publish:
+  provider: github
+  owner: lin612320
+  repo: chunxiao-exam-assistant

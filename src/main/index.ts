@@ -2,6 +2,7 @@ import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'node:path'
 import { getDb } from './db'
 import { registerIpc } from './ipc'
+import { checkForUpdates, initUpdater } from './updater'
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
@@ -37,7 +38,9 @@ function createWindow(): void {
 app.whenReady().then(() => {
   getDb()
   registerIpc()
+  initUpdater()
   createWindow()
+  checkForUpdates()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
