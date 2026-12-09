@@ -126,7 +126,7 @@ export type ExamSummary = {
 }
 
 export const SearchSettingsSchema = z.object({
-  provider: z.enum(['none', 'bocha']),
+  provider: z.enum(['none', 'deepseek', 'bocha']),
   baseUrl: z.url('请输入合法的服务地址'),
   resultCount: z.number().int().min(1).max(10)
 })

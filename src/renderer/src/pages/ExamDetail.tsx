@@ -218,8 +218,11 @@ export function ExamDetail({ examId, onBack }: ExamDetailProps) {
       )}
 
       {current.sources.length > 0 && (
-        <section className="mt-5 rounded-xl border border-slate-200 bg-white p-5">
-          <h2 className="text-base font-medium">联网参考资料</h2>
+        <details className="mt-5 rounded-xl border border-slate-200 bg-white p-5">
+          <summary className="cursor-pointer text-base font-medium">
+            联网参考资料
+            <span className="ml-2 text-sm font-normal text-slate-500">共 {current.sources.length} 条</span>
+          </summary>
           <ul className="mt-3 space-y-2 text-sm">
             {current.sources.map((source) => (
               <li key={source.url}>
@@ -235,7 +238,7 @@ export function ExamDetail({ examId, onBack }: ExamDetailProps) {
               </li>
             ))}
           </ul>
-        </section>
+        </details>
       )}
 
       {groups.length > 0 && (

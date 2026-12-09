@@ -4,8 +4,8 @@ import { getDb } from '../db'
 const SETTINGS_KEY = 'search_settings'
 
 const DEFAULTS: SearchSettings = {
-  provider: 'none',
-  baseUrl: 'https://api.bocha.cn',
+  provider: 'deepseek',
+  baseUrl: 'https://api.deepseek.com',
   resultCount: 5
 }
 

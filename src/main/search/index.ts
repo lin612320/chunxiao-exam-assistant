@@ -1,25 +1,30 @@
-import type { SearchResult, SearchTestResult } from '../../shared/exam'
-import { getSecret, hasSecret } from '../secret'
+import type { SearchResult, SearchSettings, SearchTestResult } from '../../shared/exam'
+import { API_KEY_SECRET, getSecret } from '../secret'
 import { bochaSearch } from './bocha'
+import { deepseekSearch } from './deepseek'
 import { getSearchSettings } from './settings'
 
 export const SEARCH_API_KEY_SECRET = 'search_api_key'
 
+function resolveApiKey(provider: SearchSettings['provider']): string | null {
+  const own = getSecret(SEARCH_API_KEY_SECRET)
+  if (own) return own
+  return provider === 'deepseek' ? getSecret(API_KEY_SECRET) : null
+}
+
 export function isSearchEnabled(): boolean {
-  return getSearchSettings().provider === 'bocha' && hasSecret(SEARCH_API_KEY_SECRET)
+  const { provider } = getSearchSettings()
+  return provider !== 'none' && resolveApiKey(provider) !== null
 }
 
 async function runSearch(query: string): Promise<SearchResult[]> {
   const settings = getSearchSettings()
-  if (settings.provider !== 'bocha') return []
-  const apiKey = getSecret(SEARCH_API_KEY_SECRET)
+  if (settings.provider === 'none') return []
+  const apiKey = resolveApiKey(settings.provider)
   if (!apiKey) return []
-  return bochaSearch({
-    baseUrl: settings.baseUrl,
-    apiKey,
-    query,
-    count: settings.resultCount
-  })
+
+  const params = { baseUrl: settings.baseUrl, apiKey, query, count: settings.resultCount }
+  return settings.provider === 'deepseek' ? deepseekSearch(params) : bochaSearch(params)
 }
 
 export async function testSearch(query: string): Promise<SearchTestResult> {

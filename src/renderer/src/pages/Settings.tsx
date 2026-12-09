@@ -231,14 +231,20 @@ export function Settings() {
             <select
               className={inputClass}
               value={searchProvider}
-              onChange={(event) => setSearchProvider(event.target.value as SearchSettings['provider'])}
+              onChange={(event) => {
+                const next = event.target.value as SearchSettings['provider']
+                setSearchProvider(next)
+                if (next === 'deepseek') setSearchBaseUrl('https://api.deepseek.com')
+                if (next === 'bocha') setSearchBaseUrl('https://api.bocha.cn')
+              }}
             >
               <option value="none">不联网</option>
+              <option value="deepseek">DeepSeek 搜索（¥5/千次）</option>
               <option value="bocha">博查 Bocha</option>
             </select>
           </div>
 
-          {searchProvider === 'bocha' && (
+          {searchProvider !== 'none' && (
             <>
               <div>
                 <label className="mb-1 block text-sm font-medium text-slate-700">服务地址</label>
@@ -246,7 +252,7 @@ export function Settings() {
                   className={inputClass}
                   value={searchBaseUrl}
                   onChange={(event) => setSearchBaseUrl(event.target.value)}
-                  placeholder="https://api.bocha.cn"
+                  placeholder="https://api.deepseek.com"
                 />
               </div>
               <div>
@@ -291,12 +297,17 @@ export function Settings() {
                   </span>
                 </div>
                 <div className="mt-3 space-y-3">
+                  <p className="text-xs text-slate-500">
+                    {searchProvider === 'deepseek'
+                      ? '留空则直接复用上面配置的模型 API Key，无需另外注册。'
+                      : '博查 Key 需在 open.bochaai.com 单独申请。'}
+                  </p>
                   <input
                     className={inputClass}
                     type="password"
                     value={searchKeyInput}
                     onChange={(event) => setSearchKeyInput(event.target.value)}
-                    placeholder="粘贴博查 API Key"
+                    placeholder="粘贴搜索 API Key（可留空）"
                   />
                   <div className="flex gap-3">
                     <button
