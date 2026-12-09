@@ -19,6 +19,44 @@ const MIGRATIONS: Migration[] = [
       ciphertext TEXT NOT NULL,
       updated_at TEXT NOT NULL
     )`
+  },
+  {
+    name: '003_exams',
+    sql: `CREATE TABLE exams (
+      id TEXT PRIMARY KEY,
+      title TEXT NOT NULL,
+      spec_json TEXT NOT NULL,
+      blueprint_json TEXT NOT NULL,
+      sources_json TEXT NOT NULL,
+      status TEXT NOT NULL,
+      progress_step TEXT NOT NULL DEFAULT '',
+      progress_done INTEGER NOT NULL DEFAULT 0,
+      progress_total INTEGER NOT NULL DEFAULT 0,
+      error TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )`
+  },
+  {
+    name: '004_questions',
+    sql: `CREATE TABLE questions (
+      id TEXT PRIMARY KEY,
+      exam_id TEXT NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+      seq INTEGER NOT NULL,
+      type TEXT NOT NULL,
+      score REAL NOT NULL,
+      stem TEXT NOT NULL,
+      options_json TEXT,
+      answer TEXT NOT NULL,
+      explanation TEXT NOT NULL,
+      knowledge_points_json TEXT NOT NULL,
+      difficulty TEXT NOT NULL,
+      source_kind TEXT NOT NULL,
+      source_ref TEXT,
+      review_status TEXT NOT NULL DEFAULT 'ok',
+      review_note TEXT
+    );
+    CREATE INDEX idx_questions_exam ON questions(exam_id, seq)`
   }
 ]
 
@@ -28,6 +66,7 @@ export function getDb(): Database.Database {
   if (db) return db
   db = new Database(join(app.getPath('userData'), 'chunxiao.sqlite'))
   db.pragma('journal_mode = WAL')
+  db.pragma('foreign_keys = ON')
   runMigrations(db)
   return db
 }

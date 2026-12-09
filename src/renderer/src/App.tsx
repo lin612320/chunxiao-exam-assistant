@@ -1,22 +1,29 @@
 import { useEffect, useState } from 'react'
+import { ExamDetail } from './pages/ExamDetail'
 import { Home } from './pages/Home'
+import { NewExam } from './pages/NewExam'
 import { Settings } from './pages/Settings'
 import { useAppStore } from './store'
 
-type Page = 'home' | 'settings'
+type View = { page: 'home' } | { page: 'new' } | { page: 'exam'; id: string } | { page: 'settings' }
 
-const NAV: Array<{ id: Page; label: string }> = [
-  { id: 'home', label: '首页' },
-  { id: 'settings', label: '设置' }
+const NAV: Array<{ page: 'home' | 'new' | 'settings'; label: string }> = [
+  { page: 'home', label: '首页' },
+  { page: 'new', label: '新建试卷' },
+  { page: 'settings', label: '设置' }
 ]
 
 export default function App() {
-  const [page, setPage] = useState<Page>('home')
+  const [view, setView] = useState<View>({ page: 'home' })
   const loadSettings = useAppStore((state) => state.loadSettings)
+  const loadSearchSettings = useAppStore((state) => state.loadSearchSettings)
 
   useEffect(() => {
     void loadSettings()
-  }, [loadSettings])
+    void loadSearchSettings()
+  }, [loadSettings, loadSearchSettings])
+
+  const activePage = view.page === 'exam' ? 'home' : view.page
 
   return (
     <div className="flex h-screen bg-slate-50 text-slate-900">
@@ -28,10 +35,12 @@ export default function App() {
         <nav className="space-y-1 px-3">
           {NAV.map((item) => (
             <button
-              key={item.id}
-              onClick={() => setPage(item.id)}
+              key={item.page}
+              onClick={() => setView({ page: item.page })}
               className={`w-full rounded-lg px-3 py-2 text-left text-sm transition ${
-                page === item.id ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-slate-600 hover:bg-slate-100'
+                activePage === item.page
+                  ? 'bg-indigo-50 font-medium text-indigo-700'
+                  : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
               {item.label}
@@ -41,7 +50,12 @@ export default function App() {
       </aside>
 
       <main className="flex-1 overflow-y-auto px-8 py-7">
-        {page === 'home' ? <Home onOpenSettings={() => setPage('settings')} /> : <Settings />}
+        {view.page === 'home' && (
+          <Home onCreate={() => setView({ page: 'new' })} onOpenExam={(id) => setView({ page: 'exam', id })} />
+        )}
+        {view.page === 'new' && <NewExam onOpenExam={(id) => setView({ page: 'exam', id })} />}
+        {view.page === 'exam' && <ExamDetail examId={view.id} onBack={() => setView({ page: 'home' })} />}
+        {view.page === 'settings' && <Settings />}
       </main>
     </div>
   )

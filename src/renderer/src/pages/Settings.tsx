@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { SearchSettings } from '@shared/exam'
 import { useAppStore } from '../store'
 
 function toMessage(error: unknown): string {
@@ -21,6 +22,14 @@ export function Settings() {
   const clearApiKey = useAppStore((state) => state.clearApiKey)
   const testConnection = useAppStore((state) => state.testConnection)
 
+  const searchSettings = useAppStore((state) => state.searchSettings)
+  const searchTestResult = useAppStore((state) => state.searchTestResult)
+  const searchTesting = useAppStore((state) => state.searchTesting)
+  const saveSearchSettings = useAppStore((state) => state.saveSearchSettings)
+  const setSearchApiKey = useAppStore((state) => state.setSearchApiKey)
+  const clearSearchApiKey = useAppStore((state) => state.clearSearchApiKey)
+  const runSearchTest = useAppStore((state) => state.runSearchTest)
+
   const [baseUrl, setBaseUrl] = useState('')
   const [model, setModel] = useState('')
   const [temperature, setTemperature] = useState('0.7')
@@ -28,12 +37,25 @@ export function Settings() {
   const [notice, setNotice] = useState<string | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
 
+  const [searchProvider, setSearchProvider] = useState<SearchSettings['provider']>('none')
+  const [searchBaseUrl, setSearchBaseUrl] = useState('')
+  const [searchResultCount, setSearchResultCount] = useState('5')
+  const [searchKeyInput, setSearchKeyInput] = useState('')
+  const [searchQuery, setSearchQuery] = useState('数据结构 期末考试 重点')
+
   useEffect(() => {
     if (!settings) return
     setBaseUrl(settings.baseUrl)
     setModel(settings.model)
     setTemperature(String(settings.temperature))
   }, [settings])
+
+  useEffect(() => {
+    if (!searchSettings) return
+    setSearchProvider(searchSettings.provider)
+    setSearchBaseUrl(searchSettings.baseUrl)
+    setSearchResultCount(String(searchSettings.resultCount))
+  }, [searchSettings])
 
   async function run(action: () => Promise<void>, successMessage: string) {
     setNotice(null)
@@ -195,6 +217,174 @@ export function Settings() {
             )}
           </div>
         )}
+      </section>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-6">
+        <h2 className="text-base font-medium">联网搜索</h2>
+        <p className="mt-2 text-sm text-slate-600">
+          启用后，出题前会先检索课程相关资料作为命题依据；不启用则完全依靠模型自身知识出题。
+        </p>
+
+        <div className="mt-4 space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">搜索服务</label>
+            <select
+              className={inputClass}
+              value={searchProvider}
+              onChange={(event) => setSearchProvider(event.target.value as SearchSettings['provider'])}
+            >
+              <option value="none">不联网</option>
+              <option value="bocha">博查 Bocha</option>
+            </select>
+          </div>
+
+          {searchProvider === 'bocha' && (
+            <>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">服务地址</label>
+                <input
+                  className={inputClass}
+                  value={searchBaseUrl}
+                  onChange={(event) => setSearchBaseUrl(event.target.value)}
+                  placeholder="https://api.bocha.cn"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">每次检索条数（1–10）</label>
+                <input
+                  className={inputClass}
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={searchResultCount}
+                  onChange={(event) => setSearchResultCount(event.target.value)}
+                />
+              </div>
+              <button
+                className={primaryButton}
+                onClick={() =>
+                  run(
+                    () =>
+                      saveSearchSettings({
+                        provider: searchProvider,
+                        baseUrl: searchBaseUrl,
+                        resultCount: Number(searchResultCount)
+                      }),
+                    '搜索配置已保存'
+                  )
+                }
+              >
+                保存搜索配置
+              </button>
+
+              <div className="border-t border-slate-100 pt-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-medium text-slate-700">搜索 API Key</h3>
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-medium ${
+                      searchSettings?.hasApiKey
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : 'bg-amber-100 text-amber-700'
+                    }`}
+                  >
+                    {searchSettings?.hasApiKey ? '已保存' : '未保存'}
+                  </span>
+                </div>
+                <div className="mt-3 space-y-3">
+                  <input
+                    className={inputClass}
+                    type="password"
+                    value={searchKeyInput}
+                    onChange={(event) => setSearchKeyInput(event.target.value)}
+                    placeholder="粘贴博查 API Key"
+                  />
+                  <div className="flex gap-3">
+                    <button
+                      className={primaryButton}
+                      disabled={searchKeyInput.trim() === ''}
+                      onClick={() =>
+                        run(async () => {
+                          await setSearchApiKey(searchKeyInput)
+                          setSearchKeyInput('')
+                        }, '搜索 API Key 已加密保存到本机')
+                      }
+                    >
+                      保存密钥
+                    </button>
+                    <button
+                      className={secondaryButton}
+                      disabled={!searchSettings?.hasApiKey}
+                      onClick={() => run(clearSearchApiKey, '搜索 API Key 已清除')}
+                    >
+                      清除密钥
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-slate-100 pt-4">
+                <h3 className="text-sm font-medium text-slate-700">搜索测试</h3>
+                <div className="mt-3 flex gap-3">
+                  <input
+                    className={inputClass}
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder="输入测试关键词"
+                  />
+                  <button
+                    className={`${primaryButton} shrink-0`}
+                    disabled={searchTesting || searchQuery.trim() === ''}
+                    onClick={() =>
+                      run(async () => {
+                        await runSearchTest(searchQuery)
+                      }, '')
+                    }
+                  >
+                    {searchTesting ? '搜索中…' : '测试搜索'}
+                  </button>
+                </div>
+
+                {searchTestResult && (
+                  <div
+                    className={`mt-4 rounded-lg border p-4 ${
+                      searchTestResult.ok
+                        ? 'border-emerald-200 bg-emerald-50'
+                        : 'border-rose-200 bg-rose-50'
+                    }`}
+                  >
+                    {searchTestResult.ok ? (
+                      <>
+                        <div className="text-sm font-medium text-emerald-800">
+                          搜索成功 · 耗时 {searchTestResult.latencyMs} ms · {searchTestResult.results.length} 条结果
+                        </div>
+                        <ul className="mt-2 space-y-2 text-sm">
+                          {searchTestResult.results.map((result) => (
+                            <li key={result.url}>
+                              <a
+                                className="font-medium text-indigo-600 underline"
+                                href={result.url}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {result.title}
+                              </a>
+                              <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">{result.snippet}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    ) : (
+                      <>
+                        <div className="text-sm font-medium text-rose-800">搜索失败</div>
+                        <div className="mt-1 text-sm break-all text-rose-700">{searchTestResult.error}</div>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </div>
       </section>
     </div>
   )

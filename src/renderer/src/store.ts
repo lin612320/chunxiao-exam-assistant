@@ -1,21 +1,55 @@
 import { create } from 'zustand'
+import type {
+  BlueprintItem,
+  Exam,
+  ExamSpec,
+  ExamSummary,
+  SearchSettings,
+  SearchSettingsView,
+  SearchTestResult
+} from '@shared/exam'
 import type { ConnectionTestResult, LlmSettings, SettingsView } from '@shared/types'
 
 type AppState = {
   settings: SettingsView | null
   testResult: ConnectionTestResult | null
   testing: boolean
+  searchSettings: SearchSettingsView | null
+  searchTestResult: SearchTestResult | null
+  searchTesting: boolean
+  exams: ExamSummary[]
+  exam: Exam | null
+
   loadSettings: () => Promise<void>
   saveSettings: (settings: LlmSettings) => Promise<void>
   setApiKey: (key: string) => Promise<void>
   clearApiKey: () => Promise<void>
   testConnection: () => Promise<void>
+
+  loadSearchSettings: () => Promise<void>
+  saveSearchSettings: (settings: SearchSettings) => Promise<void>
+  setSearchApiKey: (key: string) => Promise<void>
+  clearSearchApiKey: () => Promise<void>
+  runSearchTest: (query: string) => Promise<void>
+
+  loadExams: () => Promise<void>
+  removeExam: (id: string) => Promise<void>
+  loadExam: (id: string) => Promise<void>
+  createExam: (spec: ExamSpec) => Promise<Exam>
+  saveBlueprint: (id: string, blueprint: BlueprintItem[]) => Promise<void>
+  generateExam: (id: string) => Promise<void>
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
   settings: null,
   testResult: null,
   testing: false,
+  searchSettings: null,
+  searchTestResult: null,
+  searchTesting: false,
+  exams: [],
+  exam: null,
+
   loadSettings: async () => {
     set({ settings: await window.api.getSettings() })
   },
@@ -40,5 +74,55 @@ export const useAppStore = create<AppState>((set, get) => ({
     } finally {
       set({ testing: false })
     }
+  },
+
+  loadSearchSettings: async () => {
+    set({ searchSettings: await window.api.getSearchSettings() })
+  },
+  saveSearchSettings: async (settings) => {
+    await window.api.saveSearchSettings(settings)
+    await get().loadSearchSettings()
+  },
+  setSearchApiKey: async (key) => {
+    await window.api.setSearchApiKey(key)
+    set({ searchTestResult: null })
+    await get().loadSearchSettings()
+  },
+  clearSearchApiKey: async () => {
+    await window.api.clearSearchApiKey()
+    set({ searchTestResult: null })
+    await get().loadSearchSettings()
+  },
+  runSearchTest: async (query) => {
+    set({ searchTesting: true })
+    try {
+      set({ searchTestResult: await window.api.testSearch(query) })
+    } finally {
+      set({ searchTesting: false })
+    }
+  },
+
+  loadExams: async () => {
+    set({ exams: await window.api.listExams() })
+  },
+  removeExam: async (id) => {
+    await window.api.deleteExam(id)
+    await get().loadExams()
+  },
+  loadExam: async (id) => {
+    set({ exam: await window.api.getExam(id) })
+  },
+  createExam: async (spec) => {
+    const exam = await window.api.createExam(spec)
+    set({ exam })
+    await get().loadExams()
+    return exam
+  },
+  saveBlueprint: async (id, blueprint) => {
+    await window.api.saveBlueprint(id, blueprint)
+    await get().loadExam(id)
+  },
+  generateExam: async (id) => {
+    await window.api.generateExam(id)
   }
 }))

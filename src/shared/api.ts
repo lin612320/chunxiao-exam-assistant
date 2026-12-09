@@ -1,11 +1,31 @@
 import type { ConnectionTestResult, LlmSettings, SettingsView } from './types'
+import type {
+  BlueprintItem,
+  Exam,
+  ExamSpec,
+  ExamSummary,
+  SearchSettings,
+  SearchSettingsView,
+  SearchTestResult
+} from './exam'
 
 export const IPC = {
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   apiKeySet: 'apikey:set',
   apiKeyClear: 'apikey:clear',
-  llmTest: 'llm:test'
+  llmTest: 'llm:test',
+  searchSettingsGet: 'search:settings:get',
+  searchSettingsSet: 'search:settings:set',
+  searchApiKeySet: 'search:apikey:set',
+  searchApiKeyClear: 'search:apikey:clear',
+  searchTest: 'search:test',
+  examList: 'exam:list',
+  examCreate: 'exam:create',
+  examGet: 'exam:get',
+  examSaveBlueprint: 'exam:save-blueprint',
+  examGenerate: 'exam:generate',
+  examDelete: 'exam:delete'
 } as const
 
 export type Api = {
@@ -14,4 +34,15 @@ export type Api = {
   setApiKey(key: string): Promise<void>
   clearApiKey(): Promise<void>
   testConnection(): Promise<ConnectionTestResult>
+  getSearchSettings(): Promise<SearchSettingsView>
+  saveSearchSettings(settings: SearchSettings): Promise<void>
+  setSearchApiKey(key: string): Promise<void>
+  clearSearchApiKey(): Promise<void>
+  testSearch(query: string): Promise<SearchTestResult>
+  listExams(): Promise<ExamSummary[]>
+  createExam(spec: ExamSpec): Promise<Exam>
+  getExam(id: string): Promise<Exam | null>
+  saveBlueprint(id: string, blueprint: BlueprintItem[]): Promise<void>
+  generateExam(id: string): Promise<void>
+  deleteExam(id: string): Promise<void>
 }
