@@ -4,6 +4,7 @@ import type {
   Exam,
   ExamSpec,
   ExamSummary,
+  MaterialSummary,
   SearchSettings,
   SearchSettingsView,
   SearchTestResult
@@ -25,7 +26,11 @@ export const IPC = {
   examGet: 'exam:get',
   examSaveBlueprint: 'exam:save-blueprint',
   examGenerate: 'exam:generate',
-  examDelete: 'exam:delete'
+  examDelete: 'exam:delete',
+  materialList: 'material:list',
+  materialPick: 'material:pick',
+  materialUpload: 'material:upload',
+  materialDelete: 'material:delete'
 } as const
 
 export type Api = {
@@ -45,4 +50,8 @@ export type Api = {
   saveBlueprint(id: string, blueprint: BlueprintItem[]): Promise<void>
   generateExam(id: string): Promise<void>
   deleteExam(id: string): Promise<void>
+  listMaterials(): Promise<MaterialSummary[]>
+  pickMaterialFiles(): Promise<string[]>
+  uploadMaterials(paths: string[]): Promise<MaterialSummary[]>
+  deleteMaterial(id: string): Promise<void>
 }

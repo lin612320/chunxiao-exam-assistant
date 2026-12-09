@@ -4,8 +4,33 @@ import {
   QUESTION_TYPE_LABELS,
   type BlueprintItem,
   type ExamSpec,
+  type MaterialExcerpt,
   type SearchResult
 } from '../../shared/exam'
+
+export type Reference = {
+  kind: 'web' | 'material'
+  title: string
+  ref: string
+  body: string
+}
+
+export function buildReferences(sources: SearchResult[], excerpts: MaterialExcerpt[]): Reference[] {
+  return [
+    ...excerpts.map((excerpt) => ({
+      kind: 'material' as const,
+      title: `《${excerpt.filename}》第 ${excerpt.pageIndex + 1} 页`,
+      ref: `《${excerpt.filename}》第 ${excerpt.pageIndex + 1} 页`,
+      body: excerpt.text
+    })),
+    ...sources.map((source) => ({
+      kind: 'web' as const,
+      title: source.title,
+      ref: source.url,
+      body: source.snippet
+    }))
+  ]
+}
 
 export function buildSearchQueries(spec: ExamSpec): string[] {
   const queries = [`${spec.course} 期末考试 知识点 重点`]
@@ -30,14 +55,15 @@ export function buildSearchQueries(spec: ExamSpec): string[] {
   return queries.slice(0, 4)
 }
 
-export function buildKnowledgeContext(sources: SearchResult[]): string {
-  if (sources.length === 0) {
-    return '本次未获取到联网参考资料。请依据你自身的学科知识命题，并确保内容不超出考试范围。'
+export function buildKnowledgeContext(references: Reference[]): string {
+  if (references.length === 0) {
+    return '本次未获取到任何参考资料。请依据你自身的学科知识命题，并确保内容不超出考试范围。'
   }
   return [
-    '以下是联网检索到的参考资料，编号从 1 开始：',
-    ...sources.map(
-      (source, index) => `[${index + 1}] ${source.title}\n来源：${source.url}\n摘要：${source.snippet}`
+    '以下是命题参考资料，编号从 1 开始。标注为"教材/资料"的条目来自用户上传的本地文件，优先级高于联网资料：',
+    ...references.map(
+      (reference, index) =>
+        `[${index + 1}] ${reference.kind === 'material' ? '教材/资料' : '联网'}：${reference.title}\n来源：${reference.ref}\n内容：${reference.body}`
     )
   ].join('\n\n')
 }

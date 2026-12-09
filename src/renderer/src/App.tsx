@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
 import { ExamDetail } from './pages/ExamDetail'
 import { Home } from './pages/Home'
+import { Materials } from './pages/Materials'
 import { NewExam } from './pages/NewExam'
 import { Settings } from './pages/Settings'
 import { useAppStore } from './store'
 
-type View = { page: 'home' } | { page: 'new' } | { page: 'exam'; id: string } | { page: 'settings' }
+type NavPage = 'home' | 'new' | 'materials' | 'settings'
+type View = { page: NavPage } | { page: 'exam'; id: string }
 
-const NAV: Array<{ page: 'home' | 'new' | 'settings'; label: string }> = [
+const NAV: Array<{ page: NavPage; label: string }> = [
   { page: 'home', label: '首页' },
   { page: 'new', label: '新建试卷' },
+  { page: 'materials', label: '资料库' },
   { page: 'settings', label: '设置' }
 ]
 
@@ -17,11 +20,13 @@ export default function App() {
   const [view, setView] = useState<View>({ page: 'home' })
   const loadSettings = useAppStore((state) => state.loadSettings)
   const loadSearchSettings = useAppStore((state) => state.loadSearchSettings)
+  const loadMaterials = useAppStore((state) => state.loadMaterials)
 
   useEffect(() => {
     void loadSettings()
     void loadSearchSettings()
-  }, [loadSettings, loadSearchSettings])
+    void loadMaterials()
+  }, [loadSettings, loadSearchSettings, loadMaterials])
 
   const activePage = view.page === 'exam' ? 'home' : view.page
 
@@ -54,6 +59,7 @@ export default function App() {
           <Home onCreate={() => setView({ page: 'new' })} onOpenExam={(id) => setView({ page: 'exam', id })} />
         )}
         {view.page === 'new' && <NewExam onOpenExam={(id) => setView({ page: 'exam', id })} />}
+        {view.page === 'materials' && <Materials />}
         {view.page === 'exam' && <ExamDetail examId={view.id} onBack={() => setView({ page: 'home' })} />}
         {view.page === 'settings' && <Settings />}
       </main>

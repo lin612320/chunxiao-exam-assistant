@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   DIFFICULTIES,
   DIFFICULTY_LABELS,
@@ -42,6 +42,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
   const createExam = useAppStore((state) => state.createExam)
   const saveBlueprint = useAppStore((state) => state.saveBlueprint)
   const generateExam = useAppStore((state) => state.generateExam)
+  const materials = useAppStore((state) => state.materials)
 
   const [step, setStep] = useState<'form' | 'blueprint'>('form')
   const [major, setMajor] = useState('')
@@ -52,6 +53,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
   const [durationMinutes, setDurationMinutes] = useState('120')
   const [difficulty, setDifficulty] = useState<DifficultyTarget>('mixed')
   const [sections, setSections] = useState<SectionDraft[]>(DEFAULT_SECTIONS)
+  const [materialIds, setMaterialIds] = useState<string[]>([])
 
   const [examId, setExamId] = useState<string | null>(null)
   const [blueprint, setBlueprint] = useState<BlueprintItem[]>([])
@@ -61,6 +63,16 @@ export function NewExam({ onOpenExam }: NewExamProps) {
 
   const sectionTotal = sections.reduce((sum, section) => sum + section.count * section.scoreEach, 0)
   const totalMatches = Math.abs(sectionTotal - Number(totalScore)) < 0.01
+
+  useEffect(() => {
+    setMaterialIds(materials.map((material) => material.id))
+  }, [materials])
+
+  function toggleMaterial(id: string) {
+    setMaterialIds(
+      materialIds.includes(id) ? materialIds.filter((item) => item !== id) : [...materialIds, id]
+    )
+  }
 
   function updateSection(index: number, patch: Partial<SectionDraft>) {
     setSections(sections.map((section, position) => (position === index ? { ...section, ...patch } : section)))
@@ -92,7 +104,8 @@ export function NewExam({ onOpenExam }: NewExamProps) {
       totalScore: Number(totalScore),
       durationMinutes: Number(durationMinutes),
       sections,
-      difficulty
+      difficulty,
+      materialIds
     })
     if (!parsed.success) {
       setError(parsed.error.issues[0].message)
@@ -261,6 +274,35 @@ export function NewExam({ onOpenExam }: NewExamProps) {
             />
           </div>
         </div>
+      </section>
+
+      <section className="mt-5 rounded-xl border border-slate-200 bg-white p-6">
+        <h2 className="text-base font-medium">命题资料</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          勾选后，出题时会按知识点从这些资料中检索相关片段作为命题依据。
+        </p>
+        {materials.length === 0 ? (
+          <p className="mt-3 text-sm text-slate-500">
+            资料库为空。可在左侧「资料库」上传教材或往年真题；不上传也能出题。
+          </p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {materials.map((material) => (
+              <li key={material.id}>
+                <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-indigo-600"
+                    checked={materialIds.includes(material.id)}
+                    onChange={() => toggleMaterial(material.id)}
+                  />
+                  <span className="min-w-0 flex-1 truncate text-slate-700">{material.filename}</span>
+                  <span className="shrink-0 text-xs text-slate-500">{material.pageCount} 页</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="mt-5 rounded-xl border border-slate-200 bg-white p-6">

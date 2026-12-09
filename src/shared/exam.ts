@@ -53,7 +53,8 @@ export const ExamSpecSchema = z
     totalScore: z.number().positive(),
     durationMinutes: z.number().int().positive(),
     sections: z.array(ExamSectionSchema).min(1, '至少配置一种题型'),
-    difficulty: z.enum(DIFFICULTY_TARGETS)
+    difficulty: z.enum(DIFFICULTY_TARGETS),
+    materialIds: z.array(z.string()).default([])
   })
   .refine((spec) => new Set(spec.sections.map((s) => s.type)).size === spec.sections.length, {
     message: '同一种题型只能配置一次'
@@ -78,6 +79,25 @@ export type BlueprintItem = z.infer<typeof BlueprintItemSchema>
 
 export type SearchResult = { title: string; url: string; snippet: string }
 
+export type SourceKind = 'web' | 'material' | 'model'
+
+export type MaterialSummary = {
+  id: string
+  filename: string
+  sizeBytes: number
+  pageCount: number
+  chunkCount: number
+  charCount: number
+  createdAt: string
+}
+
+export type MaterialExcerpt = {
+  materialId: string
+  filename: string
+  pageIndex: number
+  text: string
+}
+
 export type Option = { label: string; text: string }
 
 export type Question = {
@@ -91,7 +111,7 @@ export type Question = {
   explanation: string
   knowledgePoints: string[]
   difficulty: Difficulty
-  sourceKind: 'web' | 'model'
+  sourceKind: SourceKind
   sourceRef: string | null
   reviewStatus: 'ok' | 'flagged'
   reviewNote: string | null

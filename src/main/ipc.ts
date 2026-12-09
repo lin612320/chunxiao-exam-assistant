@@ -5,6 +5,8 @@ import { LlmSettingsSchema } from '../shared/types'
 import { createExam, generateExam, saveBlueprint } from './exam/pipeline'
 import { deleteExam, getExam, listExams } from './exam/repo'
 import { testConnection } from './llm/ping'
+import { pickMaterialFiles, uploadMaterials } from './materials'
+import { deleteMaterial, listMaterials } from './materials/repo'
 import { SEARCH_API_KEY_SECRET, testSearch } from './search'
 import { getSearchSettings, setSearchSettings } from './search/settings'
 import { API_KEY_SECRET, clearSecret, hasSecret, setSecret } from './secret'
@@ -71,5 +73,17 @@ export function registerIpc(): void {
 
   ipcMain.handle(IPC.examDelete, (_event, id: unknown) => {
     deleteExam(requireText(id, '试卷 ID '))
+  })
+
+  ipcMain.handle(IPC.materialList, () => listMaterials())
+
+  ipcMain.handle(IPC.materialPick, () => pickMaterialFiles())
+
+  ipcMain.handle(IPC.materialUpload, (_event, paths: unknown) =>
+    uploadMaterials(z.array(z.string().min(1)).parse(paths))
+  )
+
+  ipcMain.handle(IPC.materialDelete, (_event, id: unknown) => {
+    deleteMaterial(requireText(id, '资料 ID '))
   })
 }

@@ -1,15 +1,17 @@
 import { randomUUID } from 'node:crypto'
-import type {
-  BlueprintItem,
-  Difficulty,
-  Exam,
-  ExamSpec,
-  ExamStatus,
-  ExamSummary,
-  Option,
-  Question,
-  QuestionType,
-  SearchResult
+import {
+  ExamSpecSchema,
+  type BlueprintItem,
+  type Difficulty,
+  type Exam,
+  type ExamSpec,
+  type ExamStatus,
+  type ExamSummary,
+  type Option,
+  type Question,
+  type QuestionType,
+  type SearchResult,
+  type SourceKind
 } from '../../shared/exam'
 import { getDb } from '../db'
 
@@ -40,17 +42,21 @@ type QuestionRow = {
   explanation: string
   knowledge_points_json: string
   difficulty: Difficulty
-  source_kind: 'web' | 'model'
+  source_kind: SourceKind
   source_ref: string | null
   review_status: 'ok' | 'flagged'
   review_note: string | null
+}
+
+function parseSpec(json: string): ExamSpec {
+  return ExamSpecSchema.parse(JSON.parse(json))
 }
 
 function mapExam(row: ExamRow): Exam {
   return {
     id: row.id,
     title: row.title,
-    spec: JSON.parse(row.spec_json) as ExamSpec,
+    spec: parseSpec(row.spec_json),
     blueprint: JSON.parse(row.blueprint_json) as BlueprintItem[],
     sources: JSON.parse(row.sources_json) as SearchResult[],
     status: row.status,
@@ -148,7 +154,7 @@ export function listExams(): ExamSummary[] {
     .all() as ExamRow[]
 
   return rows.map((row) => {
-    const spec = JSON.parse(row.spec_json) as ExamSpec
+    const spec = parseSpec(row.spec_json)
     return {
       id: row.id,
       title: row.title,

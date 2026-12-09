@@ -57,6 +57,26 @@ const MIGRATIONS: Migration[] = [
       review_note TEXT
     );
     CREATE INDEX idx_questions_exam ON questions(exam_id, seq)`
+  },
+  {
+    name: '005_materials',
+    sql: `CREATE TABLE materials (
+      id TEXT PRIMARY KEY,
+      filename TEXT NOT NULL,
+      size_bytes INTEGER NOT NULL,
+      page_count INTEGER NOT NULL,
+      chunk_count INTEGER NOT NULL,
+      char_count INTEGER NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE material_chunks (
+      id TEXT PRIMARY KEY,
+      material_id TEXT NOT NULL REFERENCES materials(id) ON DELETE CASCADE,
+      page_index INTEGER NOT NULL,
+      seq INTEGER NOT NULL,
+      text TEXT NOT NULL
+    );
+    CREATE INDEX idx_material_chunks ON material_chunks(material_id, seq)`
   }
 ]
 

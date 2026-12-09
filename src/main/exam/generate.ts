@@ -3,12 +3,11 @@ import {
   GeneratedQuestionSchema,
   type BlueprintItem,
   type ExamSpec,
-  type GeneratedQuestion,
-  type SearchResult
+  type GeneratedQuestion
 } from '../../shared/exam'
 import { generateStructured } from '../llm/structured'
 import type { LlmCredentials } from './blueprint'
-import { buildKnowledgeContext, describeAssignedSlots, describeCourse } from './context'
+import { buildKnowledgeContext, describeAssignedSlots, describeCourse, type Reference } from './context'
 
 const SYSTEM_PROMPT = `你是一位严谨的大学课程命题专家。请为给定的每个命题槽位命制一道题目。
 
@@ -20,13 +19,13 @@ const SYSTEM_PROMPT = `你是一位严谨的大学课程命题专家。请为给
 5. 判断题的答案只能是"正确"或"错误"。
 6. 填空题给出标准答案文本；简答题与计算题给出完整参考答案。
 7. 解析必须说明得出答案的理由。
-8. 如果题目内容直接依据了某条参考资料，把该资料的编号填入 sourceIndex（从 1 开始）；否则填 null。
+8. 如果题目内容直接依据了某条参考资料，把该资料的编号填入 sourceIndex（从 1 开始）；否则填 null。优先依据"教材/资料"类条目。
 9. 严格按照槽位顺序输出，条目数量必须与槽位数量完全一致。`
 
 export async function generateForSlots(params: {
   spec: ExamSpec
   slots: BlueprintItem[]
-  sources: SearchResult[]
+  references: Reference[]
   llm: LlmCredentials
   feedback?: string
 }): Promise<GeneratedQuestion[]> {
@@ -40,7 +39,7 @@ export async function generateForSlots(params: {
     `需要命题的槽位（共 ${params.slots.length} 个，按顺序）：`,
     describeAssignedSlots(params.slots),
     '',
-    buildKnowledgeContext(params.sources)
+    buildKnowledgeContext(params.references)
   ]
 
   if (params.feedback) {

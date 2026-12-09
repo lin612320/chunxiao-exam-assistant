@@ -92,6 +92,8 @@ function QuestionCard({ question, showAnswers }: { question: Question; showAnswe
             >
               {question.sourceRef}
             </a>
+          ) : question.sourceKind === 'material' ? (
+            question.sourceRef
           ) : (
             '模型知识'
           )}

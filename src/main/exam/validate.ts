@@ -1,4 +1,5 @@
-import type { Option, QuestionType, SearchResult } from '../../shared/exam'
+import type { Option, QuestionType, SourceKind } from '../../shared/exam'
+import type { Reference } from './context'
 
 const TRUE_WORDS = ['正确', '对', '是', 'true', 't']
 const FALSE_WORDS = ['错误', '错', '否', 'false', 'f']
@@ -70,12 +71,12 @@ export function validateQuestion(
 
 export function resolveSource(
   sourceIndex: number | null | undefined,
-  sources: SearchResult[]
-): { kind: 'web' | 'model'; ref: string | null } {
+  references: Reference[]
+): { kind: SourceKind; ref: string | null } {
   if (sourceIndex == null) return { kind: 'model', ref: null }
-  const source = sources[sourceIndex - 1]
-  if (!source) return { kind: 'model', ref: null }
-  return { kind: 'web', ref: source.url }
+  const reference = references[sourceIndex - 1]
+  if (!reference) return { kind: 'model', ref: null }
+  return { kind: reference.kind, ref: reference.ref }
 }
 
 function bigrams(text: string): Set<string> {

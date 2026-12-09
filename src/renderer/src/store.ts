@@ -4,6 +4,7 @@ import type {
   Exam,
   ExamSpec,
   ExamSummary,
+  MaterialSummary,
   SearchSettings,
   SearchSettingsView,
   SearchTestResult
@@ -19,6 +20,7 @@ type AppState = {
   searchTesting: boolean
   exams: ExamSummary[]
   exam: Exam | null
+  materials: MaterialSummary[]
 
   loadSettings: () => Promise<void>
   saveSettings: (settings: LlmSettings) => Promise<void>
@@ -38,6 +40,10 @@ type AppState = {
   createExam: (spec: ExamSpec) => Promise<Exam>
   saveBlueprint: (id: string, blueprint: BlueprintItem[]) => Promise<void>
   generateExam: (id: string) => Promise<void>
+
+  loadMaterials: () => Promise<void>
+  uploadMaterials: (paths: string[]) => Promise<void>
+  removeMaterial: (id: string) => Promise<void>
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -49,6 +55,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   searchTesting: false,
   exams: [],
   exam: null,
+  materials: [],
 
   loadSettings: async () => {
     set({ settings: await window.api.getSettings() })
@@ -124,5 +131,17 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
   generateExam: async (id) => {
     await window.api.generateExam(id)
+  },
+
+  loadMaterials: async () => {
+    set({ materials: await window.api.listMaterials() })
+  },
+  uploadMaterials: async (paths) => {
+    await window.api.uploadMaterials(paths)
+    await get().loadMaterials()
+  },
+  removeMaterial: async (id) => {
+    await window.api.deleteMaterial(id)
+    await get().loadMaterials()
   }
 }))

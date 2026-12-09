@@ -17,7 +17,11 @@ const api: Api = {
   getExam: (id) => ipcRenderer.invoke(IPC.examGet, id),
   saveBlueprint: (id, blueprint) => ipcRenderer.invoke(IPC.examSaveBlueprint, id, blueprint),
   generateExam: (id) => ipcRenderer.invoke(IPC.examGenerate, id),
-  deleteExam: (id) => ipcRenderer.invoke(IPC.examDelete, id)
+  deleteExam: (id) => ipcRenderer.invoke(IPC.examDelete, id),
+  listMaterials: () => ipcRenderer.invoke(IPC.materialList),
+  pickMaterialFiles: () => ipcRenderer.invoke(IPC.materialPick),
+  uploadMaterials: (paths) => ipcRenderer.invoke(IPC.materialUpload, paths),
+  deleteMaterial: (id) => ipcRenderer.invoke(IPC.materialDelete, id)
 }
 
 contextBridge.exposeInMainWorld('api', api)

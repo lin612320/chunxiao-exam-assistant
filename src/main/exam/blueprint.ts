@@ -1,12 +1,7 @@
 import { z } from 'zod'
-import {
-  BlueprintAssignmentItemSchema,
-  type BlueprintItem,
-  type ExamSpec,
-  type SearchResult
-} from '../../shared/exam'
+import { BlueprintAssignmentItemSchema, type BlueprintItem, type ExamSpec } from '../../shared/exam'
 import { generateStructured } from '../llm/structured'
-import { buildKnowledgeContext, describeCourse, describeSlots } from './context'
+import { buildKnowledgeContext, describeCourse, describeSlots, type Reference } from './context'
 
 export type LlmCredentials = {
   baseUrl: string
@@ -26,7 +21,7 @@ const SYSTEM_PROMPT = `你是一位有二十年经验的大学课程命题专家
 export async function assignBlueprint(params: {
   spec: ExamSpec
   slots: BlueprintItem[]
-  sources: SearchResult[]
+  references: Reference[]
   llm: LlmCredentials
 }): Promise<BlueprintItem[]> {
   const schema = z.object({
@@ -39,7 +34,7 @@ export async function assignBlueprint(params: {
     `题目槽位（共 ${params.slots.length} 个，按顺序）：`,
     describeSlots(params.slots),
     '',
-    buildKnowledgeContext(params.sources),
+    buildKnowledgeContext(params.references),
     '',
     '请为每个槽位输出 chapter、knowledgePoint、difficulty。'
   ].join('\n')

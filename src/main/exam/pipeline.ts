@@ -8,11 +8,12 @@ import type {
   Question,
   SearchResult
 } from '../../shared/exam'
+import { retrieveExcerpts } from '../materials/retrieve'
 import { collectSources } from '../search'
 import { API_KEY_SECRET, getSecret } from '../secret'
 import { getLlmSettings } from '../settings'
 import { assignBlueprint, type LlmCredentials } from './blueprint'
-import { buildSearchQueries } from './context'
+import { buildReferences, buildSearchQueries, type Reference } from './context'
 import { generateForSlots } from './generate'
 import {
   clearQuestions,
@@ -43,7 +44,7 @@ type Draft = {
   options: Option[] | null
   answer: string
   explanation: string
-  sourceKind: 'web' | 'model'
+  sourceKind: 'web' | 'material' | 'model'
   sourceRef: string | null
   problem: string | null
 }
@@ -56,10 +57,24 @@ function requireCredentials(): LlmCredentials {
   return { ...getLlmSettings(), apiKey }
 }
 
-function toDraft(slot: BlueprintItem, generated: GeneratedQuestion, sources: SearchResult[]): Draft {
+function buildReferencesFor(params: {
+  spec: ExamSpec
+  sources: SearchResult[]
+  queries: string[]
+}): Reference[] {
+  const excerpts = retrieveExcerpts({
+    materialIds: params.spec.materialIds,
+    queries: params.queries,
+    perQuery: 2,
+    limit: 8
+  })
+  return buildReferences(params.sources, excerpts)
+}
+
+function toDraft(slot: BlueprintItem, generated: GeneratedQuestion, references: Reference[]): Draft {
   const options = normalizeOptions(generated.options)
   const answer = normalizeAnswer(slot.type, generated.answer)
-  const source = resolveSource(generated.sourceIndex, sources)
+  const source = resolveSource(generated.sourceIndex, references)
   const stem = generated.stem.trim()
   const explanation = generated.explanation.trim()
   return {
@@ -80,6 +95,12 @@ async function regenerateUntilValid(params: {
   slot: BlueprintItem
   draft: Draft
 }): Promise<Draft> {
+  const references = buildReferencesFor({
+    spec: params.spec,
+    sources: params.sources,
+    queries: [slotQuery(params.spec, params.slot)]
+  })
+
   let draft = params.draft
   let attempts = 0
   while (draft.problem && attempts < MAX_SINGLE_RETRIES) {
@@ -87,13 +108,17 @@ async function regenerateUntilValid(params: {
     const [generated] = await generateForSlots({
       spec: params.spec,
       slots: [params.slot],
-      sources: params.sources,
+      references,
       llm: params.llm,
       feedback: `该题存在问题：${draft.problem}`
     })
-    draft = toDraft(params.slot, generated, params.sources)
+    draft = toDraft(params.slot, generated, references)
   }
   return draft
+}
+
+function slotQuery(spec: ExamSpec, slot: BlueprintItem): string {
+  return `${spec.course} ${slot.chapter} ${slot.knowledgePoint}`
 }
 
 function toQuestion(seq: number, slot: BlueprintItem, draft: Draft): Omit<Question, 'id'> {
@@ -119,7 +144,12 @@ export async function createExam(spec: ExamSpec): Promise<Exam> {
   const id = randomUUID()
   const slots = buildSlots(spec)
   const sources = await collectSources(buildSearchQueries(spec))
-  const blueprint = await assignBlueprint({ spec, slots, sources, llm })
+  const references = buildReferencesFor({
+    spec,
+    sources,
+    queries: [`${spec.course} ${spec.scope}`]
+  })
+  const blueprint = await assignBlueprint({ spec, slots, references, llm })
 
   insertExam({
     id,
@@ -175,9 +205,14 @@ export async function generateExam(id: string): Promise<void> {
     for (const batch of batches) {
       step++
       setExamProgress(id, '生成题目', step, totalSteps)
-      const generated = await generateForSlots({ spec, slots: batch, sources, llm })
+      const references = buildReferencesFor({
+        spec,
+        sources,
+        queries: batch.map((slot) => slotQuery(spec, slot))
+      })
+      const generated = await generateForSlots({ spec, slots: batch, references, llm })
       generated.forEach((question, index) => {
-        drafts.set(batch[index].id, toDraft(batch[index], question, sources))
+        drafts.set(batch[index].id, toDraft(batch[index], question, references))
       })
     }
 
@@ -200,14 +235,15 @@ export async function generateExam(id: string): Promise<void> {
     for (const index of findDuplicateStems(inserted.map((question) => question.stem))) {
       const question = inserted[index]
       const slot = blueprint[question.seq - 1]
+      const references = buildReferencesFor({ spec, sources, queries: [slotQuery(spec, slot)] })
       const [generated] = await generateForSlots({
         spec,
         slots: [slot],
-        sources,
+        references,
         llm,
         feedback: '该题与卷中其他题目高度重复，请换一个知识点角度重新命题。'
       })
-      const draft = toDraft(slot, generated, sources)
+      const draft = toDraft(slot, generated, references)
       if (draft.problem) continue
       updateQuestion({
         ...question,
@@ -228,14 +264,15 @@ export async function generateExam(id: string): Promise<void> {
       const question = reviewed.find((item) => item.id === questionId)
       if (!question) continue
       const slot = blueprint[question.seq - 1]
+      const references = buildReferencesFor({ spec, sources, queries: [slotQuery(spec, slot)] })
       const [generated] = await generateForSlots({
         spec,
         slots: [slot],
-        sources,
+        references,
         llm,
         feedback: `该题在审校中被指出问题：${issue}`
       })
-      const draft = toDraft(slot, generated, sources)
+      const draft = toDraft(slot, generated, references)
       if (draft.problem) {
         updateQuestion({ ...question, reviewStatus: 'flagged', reviewNote: issue })
       } else {
