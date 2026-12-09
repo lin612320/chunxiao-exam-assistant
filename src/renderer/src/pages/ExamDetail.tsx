@@ -2,9 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   DIFFICULTIES,
   DIFFICULTY_LABELS,
+  EXPORT_FORMATS,
+  EXPORT_FORMAT_LABELS,
+  EXPORT_VARIANTS,
+  EXPORT_VARIANT_LABELS,
   QUESTION_TYPES,
   QUESTION_TYPE_LABELS,
   type Exam,
+  type ExportFormat,
+  type ExportVariant,
   type Question,
   type QuestionType
 } from '@shared/exam'
@@ -442,6 +448,10 @@ export function ExamDetail({ examId, onBack }: ExamDetailProps) {
   const [editError, setEditError] = useState<string | null>(null)
   const [newType, setNewType] = useState<QuestionType>('single_choice')
   const [newScore, setNewScore] = useState('3')
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('pdf')
+  const [exportVariant, setExportVariant] = useState<ExportVariant>('both')
+  const [exporting, setExporting] = useState(false)
+  const [exportMessage, setExportMessage] = useState<{ ok: boolean; text: string } | null>(null)
   const dragIndex = useRef<number | null>(null)
 
   const current = exam && exam.id === examId ? exam : null
@@ -582,6 +592,21 @@ export function ExamDetail({ examId, onBack }: ExamDetailProps) {
     }
   }
 
+  async function handleExport() {
+    setExporting(true)
+    setExportMessage(null)
+    try {
+      const path = await window.api.exportExam(examId, exportFormat, exportVariant)
+      setExportMessage(
+        path ? { ok: true, text: `已导出到 ${path}` } : { ok: false, text: '已取消导出' }
+      )
+    } catch (error) {
+      setExportMessage({ ok: false, text: errorMessage(error) })
+    } finally {
+      setExporting(false)
+    }
+  }
+
   if (!current) {
     return <div className="text-sm text-slate-500">正在加载试卷…</div>
   }
@@ -670,6 +695,53 @@ export function ExamDetail({ examId, onBack }: ExamDetailProps) {
       {current.status === 'draft' && (
         <div className="mt-5 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
           蓝图已保存，尚未生成题目。点击右上角「重新生成」开始出题。
+        </div>
+      )}
+
+      {!editing && current.questions.length > 0 && (
+        <div className="mt-5 rounded-xl border border-slate-200 bg-white p-5">
+          <div className="flex flex-wrap items-end gap-3">
+            <div>
+              <span className={labelClass}>格式</span>
+              <select
+                className={fieldClass}
+                value={exportFormat}
+                onChange={(event) => setExportFormat(event.target.value as ExportFormat)}
+              >
+                {EXPORT_FORMATS.map((format) => (
+                  <option key={format} value={format}>
+                    {EXPORT_FORMAT_LABELS[format]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <span className={labelClass}>内容</span>
+              <select
+                className={fieldClass}
+                value={exportVariant}
+                onChange={(event) => setExportVariant(event.target.value as ExportVariant)}
+              >
+                {EXPORT_VARIANTS.map((variant) => (
+                  <option key={variant} value={variant}>
+                    {EXPORT_VARIANT_LABELS[variant]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button className={primaryButton} disabled={exporting} onClick={() => void handleExport()}>
+              {exporting ? '正在导出…' : '导出试卷'}
+            </button>
+          </div>
+          {exportMessage && (
+            <p
+              className={`mt-3 break-all text-sm ${
+                exportMessage.ok ? 'text-emerald-700' : 'text-rose-700'
+              }`}
+            >
+              {exportMessage.text}
+            </p>
+          )}
         </div>
       )}
 

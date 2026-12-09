@@ -4,10 +4,13 @@ import {
   AddQuestionSchema,
   BlueprintItemSchema,
   ExamSpecSchema,
+  EXPORT_FORMATS,
+  EXPORT_VARIANTS,
   QuestionSchema,
   SearchSettingsSchema
 } from '../shared/exam'
 import { LlmSettingsSchema } from '../shared/types'
+import { exportExam } from './export'
 import {
   addQuestion,
   createExam,
@@ -123,8 +126,15 @@ export function registerIpc(): void {
       )
   )
 
-  ipcMain.handle(IPC.materialList, () => listMaterials())
+  ipcMain.handle(IPC.examExport, (_event, id: unknown, format: unknown, variant: unknown) =>
+    exportExam(
+      requireText(id, '试卷 ID '),
+      parse(z.enum(EXPORT_FORMATS), format),
+      parse(z.enum(EXPORT_VARIANTS), variant)
+    )
+  )
 
+  ipcMain.handle(IPC.materialList, () => listMaterials())
   ipcMain.handle(IPC.materialPick, () => pickMaterialFiles())
 
   ipcMain.handle(IPC.materialUpload, (_event, paths: unknown) =>

@@ -4,6 +4,8 @@ import type {
   Exam,
   ExamSpec,
   ExamSummary,
+  ExportFormat,
+  ExportVariant,
   MaterialSummary,
   Question,
   QuestionType,
@@ -34,6 +36,7 @@ export const IPC = {
   examQuestionReorder: 'exam:question:reorder',
   examQuestionAdd: 'exam:question:add',
   examQuestionRegenerate: 'exam:question:regenerate',
+  examExport: 'exam:export',
   materialList: 'material:list',
   materialPick: 'material:pick',
   materialUpload: 'material:upload',
@@ -62,6 +65,7 @@ export type Api = {
   reorderQuestions(examId: string, orderedIds: string[]): Promise<void>
   addQuestion(examId: string, type: QuestionType, score: number): Promise<Question>
   regenerateQuestion(examId: string, questionId: string, feedback?: string): Promise<Question>
+  exportExam(examId: string, format: ExportFormat, variant: ExportVariant): Promise<string | null>
   listMaterials(): Promise<MaterialSummary[]>
   pickMaterialFiles(): Promise<string[]>
   uploadMaterials(paths: string[]): Promise<MaterialSummary[]>

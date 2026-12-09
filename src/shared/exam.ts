@@ -160,6 +160,24 @@ export type ExamSummary = {
   createdAt: string
 }
 
+export const EXPORT_FORMATS = ['markdown', 'docx', 'pdf'] as const
+export type ExportFormat = (typeof EXPORT_FORMATS)[number]
+
+export const EXPORT_FORMAT_LABELS: Record<ExportFormat, string> = {
+  markdown: 'Markdown',
+  docx: 'Word',
+  pdf: 'PDF'
+}
+
+export const EXPORT_VARIANTS = ['student', 'answer', 'both'] as const
+export type ExportVariant = (typeof EXPORT_VARIANTS)[number]
+
+export const EXPORT_VARIANT_LABELS: Record<ExportVariant, string> = {
+  student: '学生卷',
+  answer: '答案卷',
+  both: '学生卷 + 答案卷'
+}
+
 export const SearchSettingsSchema = z.object({
   provider: z.enum(['none', 'deepseek', 'bocha']),
   baseUrl: z.url('请输入合法的服务地址'),

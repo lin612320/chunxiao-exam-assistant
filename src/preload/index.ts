@@ -28,6 +28,8 @@ const api: Api = {
     ipcRenderer.invoke(IPC.examQuestionAdd, examId, { type, score }),
   regenerateQuestion: (examId, questionId, feedback) =>
     ipcRenderer.invoke(IPC.examQuestionRegenerate, examId, questionId, feedback),
+  exportExam: (examId, format, variant) =>
+    ipcRenderer.invoke(IPC.examExport, examId, format, variant),
   listMaterials: () => ipcRenderer.invoke(IPC.materialList),
   pickMaterialFiles: () => ipcRenderer.invoke(IPC.materialPick),
   uploadMaterials: (paths) => ipcRenderer.invoke(IPC.materialUpload, paths),
