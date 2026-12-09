@@ -10,6 +10,15 @@ import {
   SearchSettingsSchema
 } from '../shared/exam'
 import { LlmSettingsSchema } from '../shared/types'
+import {
+  answerQuestion,
+  getAttemptById,
+  listExamAttempts,
+  listWrongBookEntries,
+  removeWrongBookEntry,
+  startAttempt,
+  submitAttempt
+} from './exam/attemptPipeline'
 import { exportExam } from './export'
 import {
   addQuestion,
@@ -133,6 +142,39 @@ export function registerIpc(): void {
       parse(z.enum(EXPORT_VARIANTS), variant)
     )
   )
+
+  ipcMain.handle(IPC.attemptStart, (_event, id: unknown) =>
+    startAttempt(requireText(id, '试卷 ID '))
+  )
+
+  ipcMain.handle(IPC.attemptGet, (_event, id: unknown) =>
+    getAttemptById(requireText(id, '答题记录 ID '))
+  )
+
+  ipcMain.handle(IPC.attemptList, (_event, id: unknown) =>
+    listExamAttempts(typeof id === 'string' && id !== '' ? id : undefined)
+  )
+
+  ipcMain.handle(
+    IPC.attemptAnswer,
+    (_event, attemptId: unknown, questionId: unknown, answer: unknown) => {
+      answerQuestion(
+        requireText(attemptId, '答题记录 ID '),
+        requireText(questionId, '题目 ID '),
+        typeof answer === 'string' ? answer : ''
+      )
+    }
+  )
+
+  ipcMain.handle(IPC.attemptSubmit, (_event, id: unknown) =>
+    submitAttempt(requireText(id, '答题记录 ID '))
+  )
+
+  ipcMain.handle(IPC.wrongBookList, () => listWrongBookEntries())
+
+  ipcMain.handle(IPC.wrongBookDismiss, (_event, questionId: unknown) => {
+    removeWrongBookEntry(requireText(questionId, '题目 ID '))
+  })
 
   ipcMain.handle(IPC.materialList, () => listMaterials())
   ipcMain.handle(IPC.materialPick, () => pickMaterialFiles())

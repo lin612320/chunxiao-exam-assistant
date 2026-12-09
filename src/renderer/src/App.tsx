@@ -1,18 +1,26 @@
 import { useEffect, useState } from 'react'
+import { AttemptResult } from './pages/AttemptResult'
 import { ExamDetail } from './pages/ExamDetail'
+import { ExamTake } from './pages/ExamTake'
 import { Home } from './pages/Home'
 import { Materials } from './pages/Materials'
 import { NewExam } from './pages/NewExam'
 import { Settings } from './pages/Settings'
+import { WrongBook } from './pages/WrongBook'
 import { useAppStore } from './store'
 
-type NavPage = 'home' | 'new' | 'materials' | 'settings'
-type View = { page: NavPage } | { page: 'exam'; id: string }
+type NavPage = 'home' | 'new' | 'materials' | 'wrongbook' | 'settings'
+type View =
+  | { page: NavPage }
+  | { page: 'exam'; id: string }
+  | { page: 'take'; attemptId: string; examId: string }
+  | { page: 'result'; attemptId: string; examId: string }
 
 const NAV: Array<{ page: NavPage; label: string }> = [
   { page: 'home', label: '首页' },
   { page: 'new', label: '新建试卷' },
   { page: 'materials', label: '资料库' },
+  { page: 'wrongbook', label: '错题本' },
   { page: 'settings', label: '设置' }
 ]
 
@@ -28,7 +36,7 @@ export default function App() {
     void loadMaterials()
   }, [loadSettings, loadSearchSettings, loadMaterials])
 
-  const activePage = view.page === 'exam' ? 'home' : view.page
+  const activePage = view.page === 'exam' || view.page === 'take' || view.page === 'result' ? 'home' : view.page
 
   return (
     <div className="flex h-screen bg-slate-50 text-slate-900">
@@ -60,7 +68,32 @@ export default function App() {
         )}
         {view.page === 'new' && <NewExam onOpenExam={(id) => setView({ page: 'exam', id })} />}
         {view.page === 'materials' && <Materials />}
-        {view.page === 'exam' && <ExamDetail examId={view.id} onBack={() => setView({ page: 'home' })} />}
+        {view.page === 'wrongbook' && <WrongBook />}
+        {view.page === 'exam' && (
+          <ExamDetail
+            examId={view.id}
+            onBack={() => setView({ page: 'home' })}
+            onStartAttempt={(attemptId) => setView({ page: 'take', attemptId, examId: view.id })}
+            onOpenAttempt={(attemptId) => setView({ page: 'result', attemptId, examId: view.id })}
+          />
+        )}
+        {view.page === 'take' && (
+          <ExamTake
+            attemptId={view.attemptId}
+            onSubmitted={(attemptId) => setView({ page: 'result', attemptId, examId: view.examId })}
+            onQuit={() => setView({ page: 'exam', id: view.examId })}
+          />
+        )}
+        {view.page === 'result' && (
+          <AttemptResult
+            attemptId={view.attemptId}
+            onBack={() => setView({ page: 'exam', id: view.examId })}
+            onRetake={async () => {
+              const attempt = await window.api.startAttempt(view.examId)
+              setView({ page: 'take', attemptId: attempt.id, examId: view.examId })
+            }}
+          />
+        )}
         {view.page === 'settings' && <Settings />}
       </main>
     </div>

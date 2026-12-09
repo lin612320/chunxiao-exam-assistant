@@ -8,6 +8,7 @@ import {
   EXPORT_VARIANT_LABELS,
   QUESTION_TYPES,
   QUESTION_TYPE_LABELS,
+  type AttemptSummary,
   type Exam,
   type ExportFormat,
   type ExportVariant,
@@ -19,6 +20,8 @@ import { useAppStore } from '../store'
 type ExamDetailProps = {
   examId: string
   onBack: () => void
+  onStartAttempt: (attemptId: string) => void
+  onOpenAttempt: (attemptId: string) => void
 }
 
 const POLL_INTERVAL = 1500
@@ -433,12 +436,13 @@ function QuestionEditor({
   )
 }
 
-export function ExamDetail({ examId, onBack }: ExamDetailProps) {
+export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: ExamDetailProps) {
   const exam = useAppStore((state) => state.exam)
   const loadExam = useAppStore((state) => state.loadExam)
   const generateExam = useAppStore((state) => state.generateExam)
   const [showAnswers, setShowAnswers] = useState(true)
   const [starting, setStarting] = useState(false)
+  const [attempts, setAttempts] = useState<AttemptSummary[]>([])
 
   const [editing, setEditing] = useState(false)
   const [items, setItems] = useState<Question[]>([])
@@ -459,6 +463,16 @@ export function ExamDetail({ examId, onBack }: ExamDetailProps) {
   useEffect(() => {
     void loadExam(examId)
   }, [examId, loadExam])
+
+  useEffect(() => {
+    let cancelled = false
+    void window.api.listAttempts(examId).then((list) => {
+      if (!cancelled) setAttempts(list)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [examId])
 
   useEffect(() => {
     if (current?.status !== 'generating') return
@@ -607,6 +621,15 @@ export function ExamDetail({ examId, onBack }: ExamDetailProps) {
     }
   }
 
+  async function handleStartAttempt() {
+    try {
+      const attempt = await window.api.startAttempt(examId)
+      onStartAttempt(attempt.id)
+    } catch (error) {
+      setExportMessage({ ok: false, text: errorMessage(error) })
+    }
+  }
+
   if (!current) {
     return <div className="text-sm text-slate-500">正在加载试卷…</div>
   }
@@ -732,6 +755,9 @@ export function ExamDetail({ examId, onBack }: ExamDetailProps) {
             <button className={primaryButton} disabled={exporting} onClick={() => void handleExport()}>
               {exporting ? '正在导出…' : '导出试卷'}
             </button>
+            <button className={primaryButton} onClick={() => void handleStartAttempt()}>
+              开始答题
+            </button>
           </div>
           {exportMessage && (
             <p
@@ -742,6 +768,38 @@ export function ExamDetail({ examId, onBack }: ExamDetailProps) {
               {exportMessage.text}
             </p>
           )}
+        </div>
+      )}
+
+      {!editing && attempts.length > 0 && (
+        <div className="mt-5 rounded-xl border border-slate-200 bg-white p-5">
+          <div className="text-base font-medium">答题记录</div>
+          <ul className="mt-3 space-y-2 text-sm">
+            {attempts.map((attempt) => (
+              <li key={attempt.id} className="flex items-center justify-between gap-4">
+                <span className="text-slate-600">
+                  {attempt.submittedAt
+                    ? new Date(attempt.submittedAt).toLocaleString('zh-CN', { hour12: false })
+                    : '进行中'}
+                </span>
+                <span className="text-slate-700">
+                  {attempt.status === 'submitted'
+                    ? `${attempt.totalScore} / ${attempt.maxScore} 分`
+                    : '未交卷'}
+                </span>
+                <button
+                  className="text-indigo-600 transition hover:text-indigo-500"
+                  onClick={() =>
+                    attempt.status === 'submitted'
+                      ? onOpenAttempt(attempt.id)
+                      : onStartAttempt(attempt.id)
+                  }
+                >
+                  {attempt.status === 'submitted' ? '查看成绩' : '继续答题'}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

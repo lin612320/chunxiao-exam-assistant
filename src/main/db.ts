@@ -77,6 +77,38 @@ const MIGRATIONS: Migration[] = [
       text TEXT NOT NULL
     );
     CREATE INDEX idx_material_chunks ON material_chunks(material_id, seq)`
+  },
+  {
+    name: '006_attempts',
+    sql: `CREATE TABLE attempts (
+      id TEXT PRIMARY KEY,
+      exam_id TEXT NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+      status TEXT NOT NULL,
+      started_at TEXT NOT NULL,
+      submitted_at TEXT,
+      duration_seconds INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE attempt_answers (
+      attempt_id TEXT NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
+      question_id TEXT NOT NULL,
+      question_json TEXT NOT NULL,
+      seq INTEGER NOT NULL,
+      answer TEXT NOT NULL DEFAULT '',
+      score REAL NOT NULL DEFAULT 0,
+      graded INTEGER NOT NULL DEFAULT 0,
+      feedback TEXT,
+      PRIMARY KEY (attempt_id, question_id)
+    );
+    CREATE INDEX idx_attempts_exam ON attempts(exam_id, started_at);
+    CREATE TABLE wrong_book (
+      question_id TEXT PRIMARY KEY,
+      exam_id TEXT NOT NULL,
+      question_json TEXT NOT NULL,
+      wrong_count INTEGER NOT NULL DEFAULT 1,
+      last_answer TEXT NOT NULL,
+      last_wrong_at TEXT NOT NULL,
+      dismissed INTEGER NOT NULL DEFAULT 0
+    )`
   }
 ]
 

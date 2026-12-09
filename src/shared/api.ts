@@ -1,5 +1,7 @@
 import type { ConnectionTestResult, LlmSettings, SettingsView } from './types'
 import type {
+  Attempt,
+  AttemptSummary,
   BlueprintItem,
   Exam,
   ExamSpec,
@@ -11,7 +13,8 @@ import type {
   QuestionType,
   SearchSettings,
   SearchSettingsView,
-  SearchTestResult
+  SearchTestResult,
+  WrongBookEntry
 } from './exam'
 
 export const IPC = {
@@ -37,6 +40,13 @@ export const IPC = {
   examQuestionAdd: 'exam:question:add',
   examQuestionRegenerate: 'exam:question:regenerate',
   examExport: 'exam:export',
+  attemptStart: 'attempt:start',
+  attemptGet: 'attempt:get',
+  attemptList: 'attempt:list',
+  attemptAnswer: 'attempt:answer',
+  attemptSubmit: 'attempt:submit',
+  wrongBookList: 'wrong-book:list',
+  wrongBookDismiss: 'wrong-book:dismiss',
   materialList: 'material:list',
   materialPick: 'material:pick',
   materialUpload: 'material:upload',
@@ -66,6 +76,13 @@ export type Api = {
   addQuestion(examId: string, type: QuestionType, score: number): Promise<Question>
   regenerateQuestion(examId: string, questionId: string, feedback?: string): Promise<Question>
   exportExam(examId: string, format: ExportFormat, variant: ExportVariant): Promise<string | null>
+  startAttempt(examId: string): Promise<Attempt>
+  getAttempt(id: string): Promise<Attempt | null>
+  listAttempts(examId?: string): Promise<AttemptSummary[]>
+  answerQuestion(attemptId: string, questionId: string, answer: string): Promise<void>
+  submitAttempt(attemptId: string): Promise<Attempt>
+  listWrongBook(): Promise<WrongBookEntry[]>
+  dismissWrongBookEntry(questionId: string): Promise<void>
   listMaterials(): Promise<MaterialSummary[]>
   pickMaterialFiles(): Promise<string[]>
   uploadMaterials(paths: string[]): Promise<MaterialSummary[]>

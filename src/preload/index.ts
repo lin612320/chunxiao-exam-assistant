@@ -30,6 +30,15 @@ const api: Api = {
     ipcRenderer.invoke(IPC.examQuestionRegenerate, examId, questionId, feedback),
   exportExam: (examId, format, variant) =>
     ipcRenderer.invoke(IPC.examExport, examId, format, variant),
+  startAttempt: (examId) => ipcRenderer.invoke(IPC.attemptStart, examId),
+  getAttempt: (id) => ipcRenderer.invoke(IPC.attemptGet, id),
+  listAttempts: (examId) => ipcRenderer.invoke(IPC.attemptList, examId),
+  answerQuestion: (attemptId, questionId, answer) =>
+    ipcRenderer.invoke(IPC.attemptAnswer, attemptId, questionId, answer),
+  submitAttempt: (attemptId) => ipcRenderer.invoke(IPC.attemptSubmit, attemptId),
+  listWrongBook: () => ipcRenderer.invoke(IPC.wrongBookList),
+  dismissWrongBookEntry: (questionId) =>
+    ipcRenderer.invoke(IPC.wrongBookDismiss, questionId),
   listMaterials: () => ipcRenderer.invoke(IPC.materialList),
   pickMaterialFiles: () => ipcRenderer.invoke(IPC.materialPick),
   uploadMaterials: (paths) => ipcRenderer.invoke(IPC.materialUpload, paths),

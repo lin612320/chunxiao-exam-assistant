@@ -178,6 +178,51 @@ export const EXPORT_VARIANT_LABELS: Record<ExportVariant, string> = {
   both: '学生卷 + 答案卷'
 }
 
+export type AttemptStatus = 'in_progress' | 'submitted'
+
+export type AttemptAnswer = {
+  question: Question
+  answer: string
+  score: number
+  graded: boolean
+  feedback: string | null
+}
+
+export type Attempt = {
+  id: string
+  examId: string
+  examTitle: string
+  durationMinutes: number
+  status: AttemptStatus
+  startedAt: string
+  submittedAt: string | null
+  durationSeconds: number
+  answers: AttemptAnswer[]
+  totalScore: number
+  maxScore: number
+}
+
+export type AttemptSummary = {
+  id: string
+  examId: string
+  examTitle: string
+  status: AttemptStatus
+  startedAt: string
+  submittedAt: string | null
+  durationSeconds: number
+  totalScore: number
+  maxScore: number
+}
+
+export type WrongBookEntry = {
+  question: Question
+  examId: string
+  examTitle: string
+  wrongCount: number
+  lastAnswer: string
+  lastWrongAt: string
+}
+
 export const SearchSettingsSchema = z.object({
   provider: z.enum(['none', 'deepseek', 'bocha']),
   baseUrl: z.url('请输入合法的服务地址'),
