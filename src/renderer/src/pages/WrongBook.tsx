@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { DIFFICULTY_LABELS, QUESTION_TYPE_LABELS, type WrongBookEntry } from '@shared/exam'
+import { DIFFICULTY_LABELS, questionTypeLabel, type WrongBookEntry } from '@shared/exam'
 import { Figure, RichText } from '../components/RichText'
 import { Loader } from '../components/Loader'
+import { useAppStore } from '../store'
 
 function formatTime(value: string): string {
   const date = new Date(value)
@@ -9,6 +10,7 @@ function formatTime(value: string): string {
 }
 
 export function WrongBook() {
+  const customTypes = useAppStore((state) => state.customTypes)
   const [entries, setEntries] = useState<WrongBookEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -105,7 +107,7 @@ export function WrongBook() {
 
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
                 <span>{entry.examTitle}</span>
-                <span>{QUESTION_TYPE_LABELS[entry.question.type]}</span>
+                <span>{questionTypeLabel(entry.question.type, customTypes)}</span>
                 <span>知识点：{entry.question.knowledgePoints.join('、')}</span>
                 <span>难度：{DIFFICULTY_LABELS[entry.question.difficulty]}</span>
                 <span>最近答错：{formatTime(entry.lastWrongAt)}</span>

@@ -1,4 +1,4 @@
-import type { Option, QuestionType, SourceKind } from '../../shared/exam'
+import { isChoiceType, type Option, type QuestionType, type SourceKind } from '../../shared/exam'
 import type { Reference } from './context'
 
 const TRUE_WORDS = ['正确', '对', '是', 'true', 't']
@@ -42,7 +42,7 @@ export function validateQuestion(
   if (question.answer.trim() === '') return '答案为空'
   if (question.explanation.trim() === '') return '解析为空'
 
-  if (type === 'single_choice' || type === 'multiple_choice') {
+  if (isChoiceType(type)) {
     const minOptions = type === 'single_choice' ? 3 : 4
     if (!question.options || question.options.length < minOptions) {
       return `${type === 'single_choice' ? '单选题' : '多选题'}至少需要 ${minOptions} 个选项`

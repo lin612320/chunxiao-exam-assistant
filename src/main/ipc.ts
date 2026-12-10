@@ -3,6 +3,8 @@ import { IPC } from '../shared/api'
 import {
   AddQuestionSchema,
   BlueprintItemSchema,
+  CustomQuestionTypeInputSchema,
+  CustomQuestionTypeListSchema,
   ExamSpecSchema,
   EXPORT_FORMATS,
   EXPORT_VARIANTS,
@@ -30,6 +32,11 @@ import {
   removeQuestion,
   saveBlueprint
 } from './exam/pipeline'
+import {
+  addCustomQuestionType,
+  getCustomQuestionTypes,
+  setCustomQuestionTypes
+} from './exam/customTypes'
 import { deleteExam, getExam, listExams } from './exam/repo'
 import { testConnection } from './llm/ping'
 import { pickMaterialFiles, uploadMaterials } from './materials'
@@ -90,6 +97,18 @@ export function registerIpc(): void {
   })
 
   ipcMain.handle(IPC.searchTest, (_event, query: unknown) => testSearch(requireText(query, '搜索词')))
+
+  ipcMain.handle(IPC.customTypesList, () => getCustomQuestionTypes())
+
+  ipcMain.handle(IPC.customTypesSave, (_event, payload: unknown) => {
+    const types = parse(CustomQuestionTypeListSchema, payload)
+    setCustomQuestionTypes(types)
+    return getCustomQuestionTypes()
+  })
+
+  ipcMain.handle(IPC.customTypeAdd, (_event, payload: unknown) =>
+    addCustomQuestionType(parse(CustomQuestionTypeInputSchema, payload))
+  )
 
   ipcMain.handle(IPC.examList, () => listExams())
 

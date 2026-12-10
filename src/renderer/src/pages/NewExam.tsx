@@ -5,7 +5,7 @@ import {
   DIFFICULTY_TARGET_LABELS,
   DIFFICULTY_TARGETS,
   ExamSpecSchema,
-  QUESTION_TYPE_LABELS,
+  questionTypeLabel,
   QUESTION_TYPES,
   type BlueprintItem,
   type Difficulty,
@@ -38,6 +38,8 @@ export function NewExam({ onOpenExam }: NewExamProps) {
   const generateExam = useAppStore((state) => state.generateExam)
   const materials = useAppStore((state) => state.materials)
   const uploadMaterials = useAppStore((state) => state.uploadMaterials)
+  const customTypes = useAppStore((state) => state.customTypes)
+  const addCustomType = useAppStore((state) => state.addCustomType)
 
   const [step, setStep] = useState<'form' | 'blueprint'>('form')
   const [major, setMajor] = useState('')
@@ -49,6 +51,11 @@ export function NewExam({ onOpenExam }: NewExamProps) {
   const [difficulty, setDifficulty] = useState<DifficultyTarget>('mixed')
   const [sections, setSections] = useState<SectionDraft[]>(DEFAULT_SECTIONS)
   const [materialIds, setMaterialIds] = useState<string[]>([])
+  const [newTypeName, setNewTypeName] = useState('')
+  const [newTypeDescription, setNewTypeDescription] = useState('')
+  const [addingType, setAddingType] = useState(false)
+
+  const typeIds: QuestionType[] = [...QUESTION_TYPES, ...customTypes.map((item) => item.id)]
 
   const [examId, setExamId] = useState<string | null>(null)
   const [blueprint, setBlueprint] = useState<BlueprintItem[]>([])
@@ -97,9 +104,32 @@ export function NewExam({ onOpenExam }: NewExamProps) {
 
   function addSection() {
     const used = new Set(sections.map((section) => section.type))
-    const next = QUESTION_TYPES.find((type) => !used.has(type))
+    const next = typeIds.find((type) => !used.has(type))
     if (!next) return
     setSections([...sections, { type: next, count: 5, scoreEach: 2 }])
+  }
+
+  async function handleAddCustomType() {
+    setError(null)
+    if (newTypeName.trim() === '') {
+      setError('请填写自定义题型名称')
+      return
+    }
+
+    setAddingType(true)
+    try {
+      const created = await addCustomType({
+        name: newTypeName.trim(),
+        description: newTypeDescription.trim()
+      })
+      setSections((current) => [...current, { type: created.id, count: 2, scoreEach: 10 }])
+      setNewTypeName('')
+      setNewTypeDescription('')
+    } catch (cause) {
+      setError(toMessage(cause))
+    } finally {
+      setAddingType(false)
+    }
   }
 
   function removeSection(index: number) {
@@ -229,7 +259,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
               {blueprint.map((slot, index) => (
                 <tr key={slot.id}>
                   <td className="px-4 py-2 text-slate-500">{index + 1}</td>
-                  <td className="px-4 py-2 text-slate-700">{QUESTION_TYPE_LABELS[slot.type]}</td>
+                  <td className="px-4 py-2 text-slate-700">{questionTypeLabel(slot.type, customTypes)}</td>
                   <td className="px-4 py-2 text-slate-700">{slot.score}</td>
                   <td className="px-4 py-2">
                     <input
@@ -428,13 +458,13 @@ export function NewExam({ onOpenExam }: NewExamProps) {
                   value={section.type}
                   onChange={(event) => updateSection(index, { type: event.target.value as QuestionType })}
                 >
-                  {QUESTION_TYPES.map((type) => (
+                  {typeIds.map((type) => (
                     <option
                       key={type}
                       value={type}
                       disabled={sections.some((other, position) => position !== index && other.type === type)}
                     >
-                      {QUESTION_TYPE_LABELS[type]}
+                      {questionTypeLabel(type, customTypes)}
                     </option>
                   ))}
                 </select>
@@ -474,6 +504,34 @@ export function NewExam({ onOpenExam }: NewExamProps) {
           >
             各题型合计 {sectionTotal} 分 / 满分 {totalScore || 0} 分
             {totalMatches ? '' : '（两者必须相等）'}
+          </div>
+
+          <div className="mt-5 border-t border-slate-200/70 pt-4">
+            <span className="text-sm font-medium text-slate-700">自定义题型</span>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <input
+                className="field w-44"
+                placeholder="名称，如 SQL 语句"
+                value={newTypeName}
+                onChange={(event) => setNewTypeName(event.target.value)}
+              />
+              <input
+                className="field min-w-56 flex-1"
+                placeholder="命题要求（可选），如：写出一条 SQL 查询语句"
+                value={newTypeDescription}
+                onChange={(event) => setNewTypeDescription(event.target.value)}
+              />
+              <button
+                className="btn btn-soft shrink-0"
+                disabled={addingType}
+                onClick={() => void handleAddCustomType()}
+              >
+                {addingType ? '正在添加…' : '新增题型'}
+              </button>
+            </div>
+            <p className="mt-1.5 text-xs text-slate-500">
+              自定义题型按主观题处理：文本作答，交卷后由模型评分。新增后会保存到设置里，并直接加入上面的题型列表。
+            </p>
           </div>
         </div>
       </section>

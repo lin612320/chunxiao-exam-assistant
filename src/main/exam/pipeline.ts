@@ -1,15 +1,16 @@
 import { randomUUID } from 'node:crypto'
-import type {
-  BlueprintItem,
-  Difficulty,
-  Exam,
-  ExamSpec,
-  GeneratedQuestion,
-  Option,
-  Question,
-  QuestionType,
-  ScopePlan,
-  SearchResult
+import {
+  isChoiceType,
+  type BlueprintItem,
+  type Difficulty,
+  type Exam,
+  type ExamSpec,
+  type GeneratedQuestion,
+  type Option,
+  type Question,
+  type QuestionType,
+  type ScopePlan,
+  type SearchResult
 } from '../../shared/exam'
 import { sanitizeSvg } from '../../shared/svg'
 import { retrieveExcerpts } from '../materials/retrieve'
@@ -96,7 +97,7 @@ async function collectWebFallback(queries: string[]): Promise<SearchResult[]> {
 }
 
 function toDraft(slot: BlueprintItem, generated: GeneratedQuestion, references: Reference[]): Draft {
-  const options = normalizeOptions(generated.options)
+  const options = isChoiceType(slot.type) ? normalizeOptions(generated.options) : null
   const answer = normalizeAnswer(slot.type, generated.answer)
   const source = resolveSource(generated.sourceIndex, references)
   const stem = generated.stem.trim()
@@ -379,7 +380,7 @@ export function editQuestion(examId: string, question: Question): Question {
   if (!existing) throw new Error('题目不存在')
 
   const stem = question.stem.trim()
-  const options = normalizeOptions(question.options)
+  const options = isChoiceType(question.type) ? normalizeOptions(question.options) : null
   const answer = normalizeAnswer(question.type, question.answer)
   const explanation = question.explanation.trim()
   const problem = validateQuestion(question.type, { stem, options, answer, explanation })

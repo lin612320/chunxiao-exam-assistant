@@ -1,13 +1,15 @@
 import {
   DIFFICULTY_LABELS,
   DIFFICULTY_TARGET_LABELS,
-  QUESTION_TYPE_LABELS,
+  questionTypeLabel,
+  questionTypeRequirement,
   type BlueprintItem,
   type ExamSpec,
   type MaterialExcerpt,
   type ScopePlan,
   type SearchResult
 } from '../../shared/exam'
+import { getCustomQuestionTypes } from './customTypes'
 
 export type Reference = {
   kind: 'web' | 'material'
@@ -79,16 +81,22 @@ export function describeCourse(spec: ExamSpec, plan: ScopePlan | null = null): s
 }
 
 export function describeSlots(slots: BlueprintItem[]): string {
+  const customTypes = getCustomQuestionTypes()
   return slots
-    .map((slot, index) => `${index + 1}. ${QUESTION_TYPE_LABELS[slot.type]}，${slot.score} 分`)
+    .map(
+      (slot, index) =>
+        `${index + 1}. ${questionTypeLabel(slot.type, customTypes)}，${slot.score} 分`
+    )
     .join('\n')
 }
 
 export function describeAssignedSlots(slots: BlueprintItem[]): string {
+  const customTypes = getCustomQuestionTypes()
   return slots
-    .map(
-      (slot, index) =>
-        `${index + 1}. ${QUESTION_TYPE_LABELS[slot.type]}，${slot.score} 分，章节：${slot.chapter}，知识点：${slot.knowledgePoint}，难度：${DIFFICULTY_LABELS[slot.difficulty]}`
-    )
+    .map((slot, index) => {
+      const requirement = questionTypeRequirement(slot.type, customTypes)
+      const tail = requirement === '' ? '' : `，命题要求：${requirement}`
+      return `${index + 1}. ${questionTypeLabel(slot.type, customTypes)}，${slot.score} 分，章节：${slot.chapter}，知识点：${slot.knowledgePoint}，难度：${DIFFICULTY_LABELS[slot.difficulty]}${tail}`
+    })
     .join('\n')
 }

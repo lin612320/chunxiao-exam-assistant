@@ -38,13 +38,15 @@ export default function App() {
   const loadSettings = useAppStore((state) => state.loadSettings)
   const loadSearchSettings = useAppStore((state) => state.loadSearchSettings)
   const loadMaterials = useAppStore((state) => state.loadMaterials)
+  const loadCustomTypes = useAppStore((state) => state.loadCustomTypes)
   const hasApiKey = useAppStore((state) => state.settings?.hasApiKey === true)
 
   useEffect(() => {
     void loadSettings()
     void loadSearchSettings()
     void loadMaterials()
-  }, [loadSettings, loadSearchSettings, loadMaterials])
+    void loadCustomTypes()
+  }, [loadSettings, loadSearchSettings, loadMaterials, loadCustomTypes])
 
   useEffect(() => window.api.onUpdateState(setUpdate), [])
 

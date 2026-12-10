@@ -6,8 +6,9 @@ import {
   EXPORT_FORMAT_LABELS,
   EXPORT_VARIANTS,
   EXPORT_VARIANT_LABELS,
+  isChoiceType,
+  questionTypeLabel,
   QUESTION_TYPES,
-  QUESTION_TYPE_LABELS,
   type AttemptSummary,
   type Exam,
   type ExportFormat,
@@ -289,7 +290,8 @@ function QuestionEditor({
   const [dragEnabled, setDragEnabled] = useState(false)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [feedback, setFeedback] = useState('')
-  const isChoice = question.type === 'single_choice' || question.type === 'multiple_choice'
+  const customTypes = useAppStore((state) => state.customTypes)
+  const isChoice = isChoiceType(question.type)
 
   return (
     <li
@@ -311,7 +313,7 @@ function QuestionEditor({
         </span>
         <span className="text-sm font-medium text-slate-500">{question.seq}.</span>
         <span className="chip bg-indigo-100/80 text-indigo-700">
-          {QUESTION_TYPE_LABELS[question.type]}
+          {questionTypeLabel(question.type, customTypes)}
         </span>
         <label className="ml-auto flex shrink-0 items-center gap-2 text-sm whitespace-nowrap text-slate-600">
           分值
@@ -446,6 +448,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
   const exam = useAppStore((state) => state.exam)
   const loadExam = useAppStore((state) => state.loadExam)
   const generateExam = useAppStore((state) => state.generateExam)
+  const customTypes = useAppStore((state) => state.customTypes)
   const [showAnswers, setShowAnswers] = useState(true)
   const [starting, setStarting] = useState(false)
   const [attempts, setAttempts] = useState<AttemptSummary[]>([])
@@ -465,6 +468,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
   const dragIndex = useRef<number | null>(null)
 
   const current = exam && exam.id === examId ? exam : null
+  const typeIds: QuestionType[] = [...QUESTION_TYPES, ...customTypes.map((item) => item.id)]
 
   useEffect(() => {
     void loadExam(examId)
@@ -813,9 +817,9 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
                 value={newType}
                 onChange={(event) => setNewType(event.target.value as QuestionType)}
               >
-                {QUESTION_TYPES.map((type) => (
+                {typeIds.map((type) => (
                   <option key={type} value={type}>
-                    {QUESTION_TYPE_LABELS[type]}
+                    {questionTypeLabel(type, customTypes)}
                   </option>
                 ))}
               </select>
@@ -897,7 +901,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
               {groups.map((group) => (
                 <section key={group.type}>
                   <div className="mb-3 flex items-center gap-3">
-                    <h2 className="text-base font-semibold">{QUESTION_TYPE_LABELS[group.type]}</h2>
+                    <h2 className="text-base font-semibold">{questionTypeLabel(group.type, customTypes)}</h2>
                     <span className="chip bg-slate-100 text-slate-500">共 {group.items.length} 题</span>
                   </div>
                   <ul className="space-y-4">

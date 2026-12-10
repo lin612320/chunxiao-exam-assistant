@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { SearchSettings } from '@shared/exam'
+import type { CustomQuestionType, SearchSettings } from '@shared/exam'
 import type { UpdateState } from '@shared/types'
 import { COLOR_MODES, PALETTES, type ColorMode, type PaletteId } from '../theme'
 import { useAppStore } from '../store'
@@ -54,6 +54,10 @@ export function Settings({
   const clearSearchApiKey = useAppStore((state) => state.clearSearchApiKey)
   const runSearchTest = useAppStore((state) => state.runSearchTest)
 
+  const customTypes = useAppStore((state) => state.customTypes)
+  const saveCustomTypes = useAppStore((state) => state.saveCustomTypes)
+  const addCustomType = useAppStore((state) => state.addCustomType)
+
   const [baseUrl, setBaseUrl] = useState('')
   const [model, setModel] = useState('')
   const [temperature, setTemperature] = useState('0.7')
@@ -69,6 +73,10 @@ export function Settings({
 
   const [version, setVersion] = useState('')
   const [updateState, setUpdateState] = useState<UpdateState | null>(null)
+
+  const [typeDrafts, setTypeDrafts] = useState<CustomQuestionType[]>([])
+  const [newTypeName, setNewTypeName] = useState('')
+  const [newTypeDescription, setNewTypeDescription] = useState('')
 
   useEffect(() => {
     void window.api.getAppVersion().then(setVersion)
@@ -89,6 +97,10 @@ export function Settings({
     setSearchResultCount(String(searchSettings.resultCount))
   }, [searchSettings])
 
+  useEffect(() => {
+    setTypeDrafts(customTypes)
+  }, [customTypes])
+
   async function run(action: () => Promise<void>, successMessage: string) {
     setNotice(null)
     setFailure(null)
@@ -98,6 +110,23 @@ export function Settings({
     } catch (error) {
       setFailure(toMessage(error))
     }
+  }
+
+  function editTypeDraft(index: number, patch: Partial<CustomQuestionType>) {
+    setTypeDrafts((current) =>
+      current.map((item, position) => (position === index ? { ...item, ...patch } : item))
+    )
+  }
+
+  function handleAddType() {
+    return run(async () => {
+      await addCustomType({
+        name: newTypeName.trim(),
+        description: newTypeDescription.trim()
+      })
+      setNewTypeName('')
+      setNewTypeDescription('')
+    }, '题型已新增')
   }
 
   return (
@@ -158,6 +187,74 @@ export function Settings({
               </button>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="paper panel">
+        <h2 className="text-base font-semibold">自定义题型</h2>
+        <p className="mt-2 text-sm text-slate-600">
+          命题页的题型下拉里会出现这些题型。它们按主观题处理：文本作答，交卷后由模型评分；命题要求会作为提示交给模型。
+        </p>
+
+        {typeDrafts.length === 0 ? (
+          <p className="mt-4 text-sm text-slate-500">还没有自定义题型。</p>
+        ) : (
+          <ul className="mt-4 space-y-3">
+            {typeDrafts.map((item, index) => (
+              <li key={item.id} className="flex flex-wrap items-center gap-2">
+                <input
+                  className={`${inputClass} w-44`}
+                  value={item.name}
+                  onChange={(event) => editTypeDraft(index, { name: event.target.value })}
+                />
+                <input
+                  className={`${inputClass} min-w-56 flex-1`}
+                  value={item.description}
+                  placeholder="命题要求（可选）"
+                  onChange={(event) => editTypeDraft(index, { description: event.target.value })}
+                />
+                <button
+                  className={secondaryButton}
+                  onClick={() => void run(() => saveCustomTypes(typeDrafts), '题型已保存')}
+                >
+                  保存
+                </button>
+                <button
+                  className="btn btn-danger"
+                  onClick={() =>
+                    void run(
+                      () => saveCustomTypes(customTypes.filter((entry) => entry.id !== item.id)),
+                      '题型已删除'
+                    )
+                  }
+                >
+                  删除
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200/70 pt-4">
+          <input
+            className={`${inputClass} w-44`}
+            value={newTypeName}
+            placeholder="名称，如 关系代数计算"
+            onChange={(event) => setNewTypeName(event.target.value)}
+          />
+          <input
+            className={`${inputClass} min-w-56 flex-1`}
+            value={newTypeDescription}
+            placeholder="命题要求（可选），如：只考关系代数表达式书写"
+            onChange={(event) => setNewTypeDescription(event.target.value)}
+          />
+          <button
+            className={primaryButton}
+            disabled={newTypeName.trim() === ''}
+            onClick={() => void handleAddType()}
+          >
+            新增题型
+          </button>
         </div>
       </section>
 

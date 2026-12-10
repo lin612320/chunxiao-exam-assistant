@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import type {
   BlueprintItem,
+  CustomQuestionType,
+  CustomQuestionTypeInput,
   Exam,
   ExamSpec,
   ExamSummary,
@@ -18,6 +20,7 @@ type AppState = {
   searchSettings: SearchSettingsView | null
   searchTestResult: SearchTestResult | null
   searchTesting: boolean
+  customTypes: CustomQuestionType[]
   exams: ExamSummary[]
   exam: Exam | null
   materials: MaterialSummary[]
@@ -33,6 +36,10 @@ type AppState = {
   setSearchApiKey: (key: string) => Promise<void>
   clearSearchApiKey: () => Promise<void>
   runSearchTest: (query: string) => Promise<void>
+
+  loadCustomTypes: () => Promise<void>
+  saveCustomTypes: (types: CustomQuestionType[]) => Promise<void>
+  addCustomType: (input: CustomQuestionTypeInput) => Promise<CustomQuestionType>
 
   loadExams: () => Promise<void>
   removeExam: (id: string) => Promise<void>
@@ -53,6 +60,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   searchSettings: null,
   searchTestResult: null,
   searchTesting: false,
+  customTypes: [],
   exams: [],
   exam: null,
   materials: [],
@@ -107,6 +115,18 @@ export const useAppStore = create<AppState>((set, get) => ({
     } finally {
       set({ searchTesting: false })
     }
+  },
+
+  loadCustomTypes: async () => {
+    set({ customTypes: await window.api.listCustomQuestionTypes() })
+  },
+  saveCustomTypes: async (types) => {
+    set({ customTypes: await window.api.saveCustomQuestionTypes(types) })
+  },
+  addCustomType: async (input) => {
+    const customTypes = await window.api.addCustomQuestionType(input)
+    set({ customTypes })
+    return customTypes[customTypes.length - 1]
   },
 
   loadExams: async () => {

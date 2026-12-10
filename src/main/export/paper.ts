@@ -1,10 +1,12 @@
 import {
   DIFFICULTY_LABELS,
-  QUESTION_TYPE_LABELS,
+  questionTypeLabel,
+  type CustomQuestionType,
   type Exam,
   type Question,
   type QuestionType
 } from '../../shared/exam'
+import { getCustomQuestionTypes } from '../exam/customTypes'
 
 export type ExportSection = {
   heading: string
@@ -30,15 +32,21 @@ export function questionFootnote(question: Question): string {
   return `知识点：${question.knowledgePoints.join('、')}　难度：${DIFFICULTY_LABELS[question.difficulty]}　来源：${sourceText(question)}`
 }
 
-function sectionHeading(index: number, type: QuestionType, questions: Question[]): string {
+function sectionHeading(
+  index: number,
+  type: QuestionType,
+  questions: Question[],
+  customTypes: CustomQuestionType[]
+): string {
   const total = questions.reduce((sum, question) => sum + question.score, 0)
   const scores = new Set(questions.map((question) => question.score))
   const each = scores.size === 1 ? `，每题 ${questions[0].score} 分` : ''
   const numeral = NUMERALS[index] ?? String(index + 1)
-  return `${numeral}、${QUESTION_TYPE_LABELS[type]}（共 ${questions.length} 题${each}，共 ${total} 分）`
+  return `${numeral}、${questionTypeLabel(type, customTypes)}（共 ${questions.length} 题${each}，共 ${total} 分）`
 }
 
 function groupSections(questions: Question[]): ExportSection[] {
+  const customTypes = getCustomQuestionTypes()
   const groups: Array<{ type: QuestionType; items: Question[] }> = []
   for (const question of questions) {
     const last = groups[groups.length - 1]
@@ -49,7 +57,7 @@ function groupSections(questions: Question[]): ExportSection[] {
     }
   }
   return groups.map((group, index) => ({
-    heading: sectionHeading(index, group.type, group.items),
+    heading: sectionHeading(index, group.type, group.items, customTypes),
     questions: group.items
   }))
 }

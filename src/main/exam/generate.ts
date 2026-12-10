@@ -26,7 +26,8 @@ const SYSTEM_PROMPT = `你是一位严谨的大学课程命题专家。请为给
 11. 题目需要配图时（树、图、流程图、示意图等），在 figure 字段输出一段自包含的 SVG：
     必须带 xmlns 与 viewBox，只能使用 svg、g、path、rect、circle、ellipse、line、polyline、polygon、text、tspan、defs、marker、linearGradient、stop 标签；
     不得包含脚本、外链图片、事件属性；文字用中文，线条与文字颜色用深色（如 #15171a）。不需要配图时 figure 填 null。
-12. 严格按照槽位顺序输出，条目数量必须与槽位数量完全一致。`
+12. 严格按照槽位顺序输出，条目数量必须与槽位数量完全一致。
+13. 自定义题型一律是主观题：不要给选项，答案给出完整参考答案，并遵守槽位标注的命题要求。`
 
 export async function generateForSlots(params: {
   spec: ExamSpec

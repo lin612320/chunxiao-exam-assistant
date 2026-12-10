@@ -8,9 +8,12 @@ export const QUESTION_TYPES = [
   'short_answer',
   'calculation'
 ] as const
-export type QuestionType = (typeof QUESTION_TYPES)[number]
+export type BuiltinQuestionType = (typeof QUESTION_TYPES)[number]
 
-export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
+export type CustomQuestionTypeId = `custom_${string}`
+export type QuestionType = BuiltinQuestionType | CustomQuestionTypeId
+
+export const QUESTION_TYPE_LABELS: Record<BuiltinQuestionType, string> = {
   single_choice: '单选题',
   multiple_choice: '多选题',
   true_false: '判断题',
@@ -18,6 +21,56 @@ export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   short_answer: '简答题',
   calculation: '计算题'
 }
+
+export const CustomQuestionTypeSchema = z.object({
+  id: z
+    .string()
+    .regex(/^custom_[a-z0-9-]+$/, '题型标识不合法')
+    .refine(isCustomQuestionType),
+  name: z.string().trim().min(1, '请填写题型名称').max(24, '题型名称不超过 24 个字'),
+  description: z.string().trim().max(200, '命题要求不超过 200 个字')
+})
+export type CustomQuestionType = z.infer<typeof CustomQuestionTypeSchema>
+export const CustomQuestionTypeListSchema = z.array(CustomQuestionTypeSchema)
+
+export const CustomQuestionTypeInputSchema = CustomQuestionTypeSchema.pick({
+  name: true,
+  description: true
+})
+export type CustomQuestionTypeInput = z.infer<typeof CustomQuestionTypeInputSchema>
+
+export function isBuiltinQuestionType(value: string): value is BuiltinQuestionType {
+  return (QUESTION_TYPES as readonly string[]).includes(value)
+}
+
+export function isCustomQuestionType(value: string): value is CustomQuestionTypeId {
+  return /^custom_[a-z0-9-]+$/.test(value)
+}
+
+export function isQuestionType(value: string): value is QuestionType {
+  return isBuiltinQuestionType(value) || isCustomQuestionType(value)
+}
+
+export function isChoiceType(type: QuestionType): boolean {
+  return type === 'single_choice' || type === 'multiple_choice'
+}
+
+export function questionTypeLabel(type: QuestionType, customTypes: CustomQuestionType[]): string {
+  if (isBuiltinQuestionType(type)) return QUESTION_TYPE_LABELS[type]
+  return customTypes.find((item) => item.id === type)?.name ?? '自定义题型'
+}
+
+export function questionTypeRequirement(
+  type: QuestionType,
+  customTypes: CustomQuestionType[]
+): string {
+  if (isBuiltinQuestionType(type)) return ''
+  return customTypes.find((item) => item.id === type)?.description ?? ''
+}
+
+export const QuestionTypeSchema = z
+  .string()
+  .refine(isQuestionType, { message: '未知题型' })
 
 export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const
 export type Difficulty = (typeof DIFFICULTIES)[number]
@@ -39,7 +92,7 @@ export const DIFFICULTY_TARGET_LABELS: Record<DifficultyTarget, string> = {
 }
 
 export const ExamSectionSchema = z.object({
-  type: z.enum(QUESTION_TYPES),
+  type: QuestionTypeSchema,
   count: z.number().int().min(1).max(50),
   scoreEach: z.number().positive()
 })
@@ -68,7 +121,7 @@ export type ExamSpec = z.infer<typeof ExamSpecSchema>
 
 export const BlueprintItemSchema = z.object({
   id: z.string().min(1),
-  type: z.enum(QUESTION_TYPES),
+  type: QuestionTypeSchema,
   score: z.number().positive(),
   chapter: z.string(),
   knowledgePoint: z.string(),
@@ -109,7 +162,7 @@ export type Option = z.infer<typeof OptionSchema>
 export const QuestionSchema = z.object({
   id: z.string().min(1),
   seq: z.number().int().positive(),
-  type: z.enum(QUESTION_TYPES),
+  type: QuestionTypeSchema,
   score: z.number().positive('分值必须大于 0'),
   stem: z.string().min(1, '题干不能为空'),
   options: z.array(OptionSchema).nullable(),
@@ -127,7 +180,7 @@ export const QuestionSchema = z.object({
 export type Question = z.infer<typeof QuestionSchema>
 
 export const AddQuestionSchema = z.object({
-  type: z.enum(QUESTION_TYPES),
+  type: QuestionTypeSchema,
   score: z.number().positive('分值必须大于 0')
 })
 

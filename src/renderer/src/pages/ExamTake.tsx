@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  QUESTION_TYPE_LABELS,
+  isChoiceType,
+  questionTypeLabel,
   type Attempt,
   type AttemptAnswer,
   type Question
 } from '@shared/exam'
 import { Figure, RichText } from '../components/RichText'
 import { Loader } from '../components/Loader'
+import { useAppStore } from '../store'
 
 type ExamTakeProps = {
   attemptId: string
@@ -37,7 +39,7 @@ function AnswerInput({
   value: string
   onChange: (next: string) => void
 }) {
-  if (question.type === 'single_choice' || question.type === 'multiple_choice') {
+  if (isChoiceType(question.type)) {
     const picked = [...value.toUpperCase()]
     const multiple = question.type === 'multiple_choice'
 
@@ -101,6 +103,7 @@ function AnswerInput({
 }
 
 export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
+  const customTypes = useAppStore((state) => state.customTypes)
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [current, setCurrent] = useState(0)
@@ -211,7 +214,7 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
           <div className="paper-lift p-6">
             <div className="flex items-center justify-between gap-4">
               <span className="chip bg-indigo-100/80 text-indigo-700">
-                第 {current + 1} / {attempt.answers.length} 题 · {QUESTION_TYPE_LABELS[active.question.type]}
+                第 {current + 1} / {attempt.answers.length} 题 · {questionTypeLabel(active.question.type, customTypes)}
               </span>
               <span className="chip bg-slate-100 text-slate-600">{active.question.score} 分</span>
             </div>

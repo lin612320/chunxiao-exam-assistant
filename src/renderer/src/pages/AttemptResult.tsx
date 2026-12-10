@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import {
   DIFFICULTY_LABELS,
-  QUESTION_TYPE_LABELS,
+  questionTypeLabel,
   type Attempt,
   type AttemptAnswer
 } from '@shared/exam'
 import { Figure, RichText } from '../components/RichText'
 import { Loader } from '../components/Loader'
+import { useAppStore } from '../store'
 
 type AttemptResultProps = {
   attemptId: string
@@ -21,6 +22,7 @@ function formatDuration(seconds: number): string {
 }
 
 function AnswerBlock({ item }: { item: AttemptAnswer }) {
+  const customTypes = useAppStore((state) => state.customTypes)
   const full = item.graded && item.score >= item.question.score
   const zero = item.graded && item.score <= 0
   const badge = !item.graded
@@ -76,7 +78,7 @@ function AnswerBlock({ item }: { item: AttemptAnswer }) {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
-        <span>{QUESTION_TYPE_LABELS[item.question.type]}</span>
+        <span>{questionTypeLabel(item.question.type, customTypes)}</span>
         <span>知识点：{item.question.knowledgePoints.join('、')}</span>
         <span>难度：{DIFFICULTY_LABELS[item.question.difficulty]}</span>
       </div>

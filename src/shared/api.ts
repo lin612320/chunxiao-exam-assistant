@@ -3,6 +3,8 @@ import type {
   Attempt,
   AttemptSummary,
   BlueprintItem,
+  CustomQuestionType,
+  CustomQuestionTypeInput,
   Exam,
   ExamSpec,
   ExamSummary,
@@ -28,6 +30,9 @@ export const IPC = {
   searchApiKeySet: 'search:apikey:set',
   searchApiKeyClear: 'search:apikey:clear',
   searchTest: 'search:test',
+  customTypesList: 'custom-types:list',
+  customTypesSave: 'custom-types:save',
+  customTypeAdd: 'custom-type:add',
   examList: 'exam:list',
   examCreate: 'exam:create',
   examGet: 'exam:get',
@@ -68,6 +73,9 @@ export type Api = {
   setSearchApiKey(key: string): Promise<void>
   clearSearchApiKey(): Promise<void>
   testSearch(query: string): Promise<SearchTestResult>
+  listCustomQuestionTypes(): Promise<CustomQuestionType[]>
+  saveCustomQuestionTypes(types: CustomQuestionType[]): Promise<CustomQuestionType[]>
+  addCustomQuestionType(input: CustomQuestionTypeInput): Promise<CustomQuestionType[]>
   listExams(): Promise<ExamSummary[]>
   createExam(spec: ExamSpec): Promise<Exam>
   getExam(id: string): Promise<Exam | null>
