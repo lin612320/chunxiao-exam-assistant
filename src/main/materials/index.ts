@@ -5,7 +5,7 @@ import type { MaterialSummary } from '../../shared/exam'
 import { API_KEY_SECRET, getSecret } from '../secret'
 import { getLlmSettings } from '../settings'
 import { chunkPages } from './chunk'
-import { ocrDocument } from './ocr'
+import { ocrDocumentResilient } from './ocr'
 import { insertMaterial } from './repo'
 
 const MAX_FILE_BYTES = 100 * 1024 * 1024
@@ -33,7 +33,7 @@ async function extractPages(filePath: string, buffer: Buffer): Promise<string[]>
 
   const apiKey = getSecret(API_KEY_SECRET)
   if (!apiKey) throw new Error('请先在设置中配置模型 API Key')
-  return ocrDocument({
+  return ocrDocumentResilient({
     baseUrl: getLlmSettings().baseUrl,
     apiKey,
     filename: basename(filePath),
