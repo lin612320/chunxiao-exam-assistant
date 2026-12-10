@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { SearchSettings } from '@shared/exam'
 import type { UpdateState } from '@shared/types'
+import { COLOR_MODES, PALETTES, type ColorMode, type PaletteId } from '../theme'
 import { useAppStore } from '../store'
 
 function toMessage(error: unknown): string {
@@ -30,7 +31,13 @@ const inputClass = 'field'
 const primaryButton = 'btn btn-primary'
 const secondaryButton = 'btn btn-soft'
 
-export function Settings({ onBack }: { onBack: () => void }) {
+export function Settings({
+  appearance,
+  onAppearanceChange
+}: {
+  appearance: { palette: PaletteId; mode: ColorMode }
+  onAppearanceChange: (next: { palette: PaletteId; mode: ColorMode }) => void
+}) {
   const settings = useAppStore((state) => state.settings)
   const testResult = useAppStore((state) => state.testResult)
   const testing = useAppStore((state) => state.testing)
@@ -95,10 +102,6 @@ export function Settings({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <button className="btn btn-soft" onClick={onBack}>
-        ← 返回卷轴
-      </button>
-
       <h1 className="ms-page-title">设置</h1>
 
       {notice && (
@@ -111,6 +114,52 @@ export function Settings({ onBack }: { onBack: () => void }) {
           {failure}
         </div>
       )}
+
+      <section className="paper panel">
+        <h2 className="text-base font-semibold">外观</h2>
+        <p className="mt-2 text-sm text-slate-600">主题配色与明暗模式，切换后立即生效并自动记住。</p>
+
+        <div className="mt-4">
+          <span className="label">主题</span>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {PALETTES.map((palette) => (
+              <button
+                key={palette.id}
+                onClick={() => onAppearanceChange({ ...appearance, palette: palette.id })}
+                className={`option-button flex-col gap-2 ${
+                  appearance.palette === palette.id ? 'option-button-picked' : ''
+                }`}
+              >
+                <span
+                  className="flex h-12 w-full items-end gap-1.5 rounded-md border border-slate-200 p-1.5"
+                  style={{
+                    background: `linear-gradient(180deg, ${palette.frame}, ${palette.frameEnd})`
+                  }}
+                >
+                  <span className="h-7 flex-1 rounded-sm" style={{ background: palette.surface }} />
+                  <span className="h-3 w-3 rounded-full" style={{ background: palette.accent }} />
+                </span>
+                <span className="text-sm font-medium">{palette.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <span className="label">明暗模式</span>
+          <div className="flex gap-2">
+            {COLOR_MODES.map((mode) => (
+              <button
+                key={mode.id}
+                onClick={() => onAppearanceChange({ ...appearance, mode: mode.id })}
+                className={`btn ${appearance.mode === mode.id ? 'btn-primary' : 'btn-soft'}`}
+              >
+                {mode.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
 
       <section className="paper panel">
         <h2 className="text-base font-semibold">模型服务</h2>

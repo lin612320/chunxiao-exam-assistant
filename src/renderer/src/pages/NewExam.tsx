@@ -16,7 +16,6 @@ import {
 import { useAppStore } from '../store'
 
 type NewExamProps = {
-  onBack: () => void
   onOpenExam: (id: string) => void
 }
 
@@ -33,7 +32,7 @@ function toMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-export function NewExam({ onBack, onOpenExam }: NewExamProps) {
+export function NewExam({ onOpenExam }: NewExamProps) {
   const createExam = useAppStore((state) => state.createExam)
   const saveBlueprint = useAppStore((state) => state.saveBlueprint)
   const generateExam = useAppStore((state) => state.generateExam)
@@ -279,10 +278,6 @@ export function NewExam({ onBack, onOpenExam }: NewExamProps) {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <button className="btn btn-soft" onClick={onBack}>
-        ← 返回卷轴
-      </button>
-
       <div className="space-y-2">
         {steps}
         <h1 className="ms-page-title">新建试卷</h1>

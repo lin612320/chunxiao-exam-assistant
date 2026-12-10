@@ -3,7 +3,6 @@ import type { ExamStatus } from '@shared/exam'
 import { useAppStore } from '../store'
 
 type ExamListProps = {
-  onBack: () => void
   onCreate: () => void
   onOpenExam: (id: string) => void
 }
@@ -27,7 +26,7 @@ function formatTime(value: string): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('zh-CN', { hour12: false })
 }
 
-export function ExamList({ onBack, onCreate, onOpenExam }: ExamListProps) {
+export function ExamList({ onCreate, onOpenExam }: ExamListProps) {
   const exams = useAppStore((state) => state.exams)
   const loadExams = useAppStore((state) => state.loadExams)
   const removeExam = useAppStore((state) => state.removeExam)
@@ -51,10 +50,6 @@ export function ExamList({ onBack, onCreate, onOpenExam }: ExamListProps) {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <button className="btn btn-soft" onClick={onBack}>
-        ← 返回卷轴
-      </button>
-
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
           <h1 className="ms-page-title">试卷</h1>
@@ -63,7 +58,7 @@ export function ExamList({ onBack, onCreate, onOpenExam }: ExamListProps) {
           </p>
         </div>
         <button className="btn btn-primary shrink-0" onClick={onCreate}>
-          命题新卷
+          新建试卷
         </button>
       </div>
 
@@ -73,7 +68,7 @@ export function ExamList({ onBack, onCreate, onOpenExam }: ExamListProps) {
 
       {exams.length === 0 ? (
         <div className="paper px-6 py-14 text-center text-sm text-slate-500">
-          还没有试卷，先去「命题」一卷生成一份。
+          还没有试卷，先去「命题」生成一份。
         </div>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">

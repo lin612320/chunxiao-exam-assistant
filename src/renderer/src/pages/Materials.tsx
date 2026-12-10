@@ -6,7 +6,7 @@ function formatSize(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
-export function Materials({ onBack }: { onBack: () => void }) {
+export function Materials() {
   const materials = useAppStore((state) => state.materials)
   const uploadMaterials = useAppStore((state) => state.uploadMaterials)
   const removeMaterial = useAppStore((state) => state.removeMaterial)
@@ -41,10 +41,6 @@ export function Materials({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <button className="btn btn-soft" onClick={onBack}>
-        ← 返回卷轴
-      </button>
-
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <h1 className="ms-page-title">资料库</h1>

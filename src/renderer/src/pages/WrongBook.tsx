@@ -8,7 +8,7 @@ function formatTime(value: string): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('zh-CN', { hour12: false })
 }
 
-export function WrongBook({ onBack }: { onBack: () => void }) {
+export function WrongBook() {
   const [entries, setEntries] = useState<WrongBookEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -41,10 +41,6 @@ export function WrongBook({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <button className="btn btn-soft" onClick={onBack}>
-        ← 返回卷轴
-      </button>
-
       <div className="space-y-2">
         <div className="flex items-center gap-3">
           <h1 className="ms-page-title">错题本</h1>

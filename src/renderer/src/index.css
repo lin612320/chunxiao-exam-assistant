@@ -3,9 +3,6 @@
 @theme {
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-serif:
-    'STKaiti', 'KaiTi', 'Kaiti SC', 'STSong', 'Songti SC', 'SimSun', 'Noto Serif CJK SC',
-    'Source Han Serif SC', Georgia, serif;
 
   --radius-xl: 8px;
   --radius-2xl: 10px;
@@ -57,62 +54,6 @@
 }
 
 :root {
-  --ms-canvas: #f1e9d8;
-  --ms-surface: #fbf6ea;
-  --ms-surface-subtle: #efe6d2;
-  --ms-surface-hover: #eae0c9;
-  --ms-fill: #e6dcc6;
-  --ms-ink: #2e2820;
-  --ms-ink-soft-2: #3d352b;
-  --ms-ink-soft: #51473a;
-  --ms-muted-strong: #6b5f4e;
-  --ms-muted: #7d705d;
-  --ms-quiet: #a39681;
-  --ms-line: #dccfb6;
-  --ms-line-strong: #c3b294;
-
-  --ms-accent: #3f6f78;
-  --ms-accent-hover: #35606a;
-  --ms-accent-300: #7ea7ad;
-  --ms-on-accent: #fbf7ec;
-  --ms-accent-ink: #2f5860;
-  --ms-accent-50: #f0f4f2;
-  --ms-accent-100: #dde8e6;
-  --ms-accent-200: #bcd2d0;
-  --ms-accent-500: #3f6f78;
-  --ms-accent-600: #35606a;
-  --ms-accent-900: #1d3a40;
-  --ms-focus: #3f6f78;
-
-  --ms-seal: #b4553d;
-  --ms-seal-soft: #f2ddd4;
-
-  --ms-blue: #5f7f8f;
-  --ms-blue-100: #e3e9ea;
-  --ms-blue-700: #46616e;
-
-  --ms-success: #476f52;
-  --ms-success-50: #eff3ea;
-  --ms-success-100: #dde7d6;
-  --ms-success-200: #c0d4b8;
-  --ms-success-600: #476f52;
-  --ms-success-800: #2f4d37;
-
-  --ms-warning: #96702c;
-  --ms-warning-100: #f5e9cd;
-  --ms-warning-200: #e6d1a0;
-
-  --ms-danger: #a8432f;
-  --ms-danger-50: #f9ece7;
-  --ms-danger-100: #f3dcd3;
-  --ms-danger-200: #e6bfb0;
-  --ms-danger-500: #b4553d;
-  --ms-danger-600: #a8432f;
-  --ms-danger-800: #7d2f20;
-
-  --ms-shadow-sm: 0 1px 2px #2e282014;
-  --ms-shadow-lift: 0 16px 30px -22px #2e282066;
-  --ms-shadow-media: 0 18px 36px -24px #2e282080;
   --ms-text-meta: 12px;
   --ms-text-ui: 14px;
   --ms-text-body: 15px;
@@ -120,56 +61,340 @@
   --ms-text-title: 24px;
   --ms-text-page: 30px;
   --ms-text-hero: 46px;
-  color-scheme: light;
+
+  --ms-blue: #4b80a4;
+  --ms-blue-100: #e6eef4;
+  --ms-blue-700: #35617f;
+
+  --ms-success: #579b6e;
+  --ms-success-50: #eef5f0;
+  --ms-success-100: #dcebe1;
+  --ms-success-200: #b9d5c2;
+  --ms-success-600: #579b6e;
+  --ms-success-800: #2e5c40;
+
+  --ms-warning: #a87b1f;
+  --ms-warning-100: #f7eed7;
+  --ms-warning-200: #e8d3a0;
+
+  --ms-danger: #c0483a;
+  --ms-danger-50: #fbeeec;
+  --ms-danger-100: #f6dcd8;
+  --ms-danger-200: #e8b8b0;
+  --ms-danger-500: #c0483a;
+  --ms-danger-600: #a83b2f;
+  --ms-danger-800: #7c2a20;
 }
 
 [data-theme='dark'] {
-  --ms-canvas: #1b1712;
-  --ms-surface: #241f18;
-  --ms-surface-subtle: #2d261d;
-  --ms-surface-hover: #342c22;
-  --ms-fill: #2d261d;
-  --ms-ink: #ece2cf;
-  --ms-ink-soft-2: #e0d5c0;
-  --ms-ink-soft: #d2c6b0;
-  --ms-muted-strong: #b3a68e;
-  --ms-muted: #a39680;
-  --ms-quiet: #867a66;
-  --ms-line: #3a3126;
-  --ms-line-strong: #4d4233;
-  --ms-accent: #86b2b7;
-  --ms-accent-hover: #9cc2c6;
-  --ms-accent-300: #5f8a90;
-  --ms-on-accent: #1b1712;
-  --ms-accent-ink: #a5c8cc;
-  --ms-accent-50: #1e2422;
-  --ms-accent-100: #26302e;
-  --ms-accent-200: #33423f;
-  --ms-accent-500: #86b2b7;
-  --ms-accent-600: #9cc2c6;
-  --ms-accent-900: #d5e7e8;
-  --ms-focus: #86b2b7;
-  --ms-seal: #d08068;
-  --ms-seal-soft: #3a241d;
-  --ms-blue: #8aa7b4;
-  --ms-blue-100: #232b2e;
-  --ms-blue-700: #a9c1cc;
-  --ms-success: #8fb899;
-  --ms-success-50: #1c241c;
-  --ms-success-100: #243024;
-  --ms-success-200: #314431;
-  --ms-success-600: #7fa88a;
-  --ms-success-800: #b7d4bd;
-  --ms-warning: #d4b072;
-  --ms-warning-100: #2f2616;
-  --ms-warning-200: #44371f;
-  --ms-danger: #e09a85;
-  --ms-danger-50: #2a1b17;
-  --ms-danger-100: #3a231d;
-  --ms-danger-200: #55302a;
-  --ms-danger-500: #d08068;
-  --ms-danger-600: #d08068;
-  --ms-danger-800: #f1c7ba;
+  --ms-blue: #6ba3c7;
+  --ms-blue-100: #1d272d;
+  --ms-blue-700: #9cc3da;
+
+  --ms-success: #579b6e;
+  --ms-success-50: #16211a;
+  --ms-success-100: #1c2c22;
+  --ms-success-200: #28402f;
+  --ms-success-600: #579b6e;
+  --ms-success-800: #a7cfb5;
+
+  --ms-warning: #d2ae5c;
+  --ms-warning-100: #2a2313;
+  --ms-warning-200: #3f341c;
+
+  --ms-danger: #e0705f;
+  --ms-danger-50: #2a1a17;
+  --ms-danger-100: #3a221d;
+  --ms-danger-200: #553029;
+  --ms-danger-500: #e0705f;
+  --ms-danger-600: #e0705f;
+  --ms-danger-800: #f3c4bb;
+}
+
+/* ---------- 森林 Forest ---------- */
+
+:root,
+[data-palette='forest'] {
+  --ms-canvas: #f6f6f6;
+  --ms-canvas-image: none;
+  --ms-surface: #ffffff;
+  --ms-surface-subtle: #f6f6f6;
+  --ms-surface-hover: #efefef;
+  --ms-fill: #e8e8e8;
+  --ms-ink: #141414;
+  --ms-ink-soft-2: #303030;
+  --ms-ink-soft: #474747;
+  --ms-muted-strong: #5e5e5e;
+  --ms-muted: #717171;
+  --ms-quiet: #919191;
+  --ms-line: #e5e5e5;
+  --ms-line-strong: #d4d4d4;
+
+  --ms-accent: #4b6f5a;
+  --ms-accent-hover: #3e5e4b;
+  --ms-accent-300: #9fb8ac;
+  --ms-on-accent: #ffffff;
+  --ms-accent-ink: #35503f;
+  --ms-accent-50: #f1f5f3;
+  --ms-accent-100: #e8ecea;
+  --ms-accent-200: #c9d6cf;
+  --ms-accent-500: #4b6f5a;
+  --ms-accent-600: #3e5e4b;
+  --ms-accent-900: #1f3a2b;
+  --ms-focus: #4b6f5a;
+
+  --ms-shadow-sm: 0 1px 2px #14141414;
+  --ms-shadow-lift: 0 16px 30px -22px #14141440;
+  --ms-shadow-media: 0 18px 36px -24px #14141459;
+  color-scheme: light;
+}
+
+[data-theme='dark'],
+[data-theme='dark'][data-palette='forest'] {
+  --ms-canvas: #242624;
+  --ms-canvas-image: none;
+  --ms-surface: #191b1a;
+  --ms-surface-subtle: #222523;
+  --ms-surface-hover: #2b2e2c;
+  --ms-fill: #2e302e;
+  --ms-ink: #e8ebe8;
+  --ms-ink-soft-2: #d4d7d4;
+  --ms-ink-soft: #b9beb9;
+  --ms-muted-strong: #949d96;
+  --ms-muted: #838684;
+  --ms-quiet: #616862;
+  --ms-line: #30332f;
+  --ms-line-strong: #464b47;
+
+  --ms-accent: #4d9c61;
+  --ms-accent-hover: #62b076;
+  --ms-accent-300: #3b7d4e;
+  --ms-on-accent: #0f1511;
+  --ms-accent-ink: #7cc08e;
+  --ms-accent-50: #1a2e21;
+  --ms-accent-100: #1f3e27;
+  --ms-accent-200: #2c5f3a;
+  --ms-accent-500: #4d9c61;
+  --ms-accent-600: #62b076;
+  --ms-accent-900: #c5e3cd;
+  --ms-focus: #4d9c61;
+
+  --ms-shadow-sm: 0 1px 2px #00000059;
+  --ms-shadow-lift: 0 16px 30px -22px #000000cc;
+  --ms-shadow-media: 0 18px 36px -24px #000000e6;
+  color-scheme: dark;
+}
+
+/* ---------- 蜜蜂 Bee ---------- */
+
+[data-palette='bee'] {
+  --ms-canvas: #ebebc6;
+  --ms-canvas-image: linear-gradient(180deg, #ebebc6 0%, #dfe4d3 100%);
+  --ms-surface: #ffffff;
+  --ms-surface-subtle: #f7f7ec;
+  --ms-surface-hover: #f0f1e2;
+  --ms-fill: #e9ead6;
+  --ms-ink: #141414;
+  --ms-ink-soft-2: #2a2a26;
+  --ms-ink-soft: #45453e;
+  --ms-muted-strong: #626259;
+  --ms-muted: #7c7b70;
+  --ms-quiet: #a1a093;
+  --ms-line: #e6e6da;
+  --ms-line-strong: #d3d6c0;
+
+  --ms-accent: #866b17;
+  --ms-accent-hover: #6e5711;
+  --ms-accent-300: #d4bc66;
+  --ms-on-accent: #ffffff;
+  --ms-accent-ink: #5c480d;
+  --ms-accent-50: #fbf7e6;
+  --ms-accent-100: #f5ebc8;
+  --ms-accent-200: #e9d89a;
+  --ms-accent-500: #866b17;
+  --ms-accent-600: #6e5711;
+  --ms-accent-900: #3d2f08;
+  --ms-focus: #866b17;
+
+  --ms-shadow-sm: 0 1px 2px #2a2a2614;
+  --ms-shadow-lift: 0 16px 30px -22px #2a2a2640;
+  --ms-shadow-media: 0 18px 36px -24px #2a2a2659;
+  color-scheme: light;
+}
+
+[data-theme='dark'][data-palette='bee'] {
+  --ms-canvas: #10110e;
+  --ms-canvas-image: none;
+  --ms-surface: #16170f;
+  --ms-surface-subtle: #1c1d15;
+  --ms-surface-hover: #23251f;
+  --ms-fill: #23251f;
+  --ms-ink: #f2f1e8;
+  --ms-ink-soft-2: #e7e6dd;
+  --ms-ink-soft: #cfcec2;
+  --ms-muted-strong: #a3a295;
+  --ms-muted: #89877a;
+  --ms-quiet: #62635e;
+  --ms-line: #2a2c24;
+  --ms-line-strong: #454742;
+
+  --ms-accent: #e0c65c;
+  --ms-accent-hover: #ebd67e;
+  --ms-accent-300: #8a7a35;
+  --ms-on-accent: #1a1708;
+  --ms-accent-ink: #e0c65c;
+  --ms-accent-50: #2b291b;
+  --ms-accent-100: #3a331a;
+  --ms-accent-200: #5a4e26;
+  --ms-accent-500: #e0c65c;
+  --ms-accent-600: #ebd67e;
+  --ms-accent-900: #f5e9b0;
+  --ms-focus: #e0c65c;
+
+  --ms-shadow-sm: 0 1px 2px #00000059;
+  --ms-shadow-lift: 0 16px 30px -22px #000000cc;
+  --ms-shadow-media: 0 18px 36px -24px #000000e6;
+  color-scheme: dark;
+}
+
+/* ---------- 薄荷 Mint ---------- */
+
+[data-palette='mint'] {
+  --ms-canvas: #c9e8dd;
+  --ms-canvas-image: none;
+  --ms-surface: #f9fbf9;
+  --ms-surface-subtle: #edf5f1;
+  --ms-surface-hover: #e1eee9;
+  --ms-fill: #d8ede5;
+  --ms-ink: #16211c;
+  --ms-ink-soft-2: #2b3a33;
+  --ms-ink-soft: #43524a;
+  --ms-muted-strong: #5c6b63;
+  --ms-muted: #737f76;
+  --ms-quiet: #a0aca5;
+  --ms-line: #d5e8e0;
+  --ms-line-strong: #bbd8cd;
+
+  --ms-accent: #4fa98f;
+  --ms-accent-hover: #3f8e77;
+  --ms-accent-300: #7fc0ab;
+  --ms-on-accent: #ffffff;
+  --ms-accent-ink: #2f6e5c;
+  --ms-accent-50: #eaf6f1;
+  --ms-accent-100: #cfe9df;
+  --ms-accent-200: #a9d5c5;
+  --ms-accent-500: #4fa98f;
+  --ms-accent-600: #3f8e77;
+  --ms-accent-900: #1d4a3d;
+  --ms-focus: #4fa98f;
+
+  --ms-shadow-sm: 0 1px 2px #16211c14;
+  --ms-shadow-lift: 0 16px 30px -22px #16211c40;
+  --ms-shadow-media: 0 18px 36px -24px #16211c59;
+  color-scheme: light;
+}
+
+[data-theme='dark'][data-palette='mint'] {
+  --ms-canvas: #112820;
+  --ms-canvas-image: none;
+  --ms-surface: #0b110e;
+  --ms-surface-subtle: #0f1713;
+  --ms-surface-hover: #16221c;
+  --ms-fill: #16221c;
+  --ms-ink: #eaf3ef;
+  --ms-ink-soft-2: #d6e5de;
+  --ms-ink-soft: #b4c8be;
+  --ms-muted-strong: #8fa79c;
+  --ms-muted: #788f85;
+  --ms-quiet: #4d6158;
+  --ms-line: #1e2e27;
+  --ms-line-strong: #3d4743;
+
+  --ms-accent: #62c9a8;
+  --ms-accent-hover: #7ad5b8;
+  --ms-accent-300: #358a6d;
+  --ms-on-accent: #081410;
+  --ms-accent-ink: #62c9a8;
+  --ms-accent-50: #18362e;
+  --ms-accent-100: #1f5d45;
+  --ms-accent-200: #2b7a5d;
+  --ms-accent-500: #62c9a8;
+  --ms-accent-600: #7ad5b8;
+  --ms-accent-900: #c4ede0;
+  --ms-focus: #62c9a8;
+
+  --ms-shadow-sm: 0 1px 2px #00000059;
+  --ms-shadow-lift: 0 16px 30px -22px #000000cc;
+  --ms-shadow-media: 0 18px 36px -24px #000000e6;
+  color-scheme: dark;
+}
+
+/* ---------- 羊皮纸 Parchment ---------- */
+
+[data-palette='parchment'] {
+  --ms-canvas: #fefefe;
+  --ms-canvas-image: none;
+  --ms-surface: #fbfbfa;
+  --ms-surface-subtle: #f4f3f1;
+  --ms-surface-hover: #ecebe8;
+  --ms-fill: #e9e8e5;
+  --ms-ink: #202116;
+  --ms-ink-soft-2: #3d3e34;
+  --ms-ink-soft: #595951;
+  --ms-muted-strong: #777871;
+  --ms-muted: #8a897f;
+  --ms-quiet: #a8a79f;
+  --ms-line: #e5e5e3;
+  --ms-line-strong: #d5d4d0;
+
+  --ms-accent: #c96442;
+  --ms-accent-hover: #a9533b;
+  --ms-accent-300: #db8261;
+  --ms-on-accent: #ffffff;
+  --ms-accent-ink: #8c462e;
+  --ms-accent-50: #fbf1ec;
+  --ms-accent-100: #f6e1d8;
+  --ms-accent-200: #e8bfb0;
+  --ms-accent-500: #c96442;
+  --ms-accent-600: #a9533b;
+  --ms-accent-900: #5e2b1b;
+  --ms-focus: #c96442;
+
+  --ms-shadow-sm: 0 1px 2px #20211614;
+  --ms-shadow-lift: 0 16px 30px -22px #20211640;
+  --ms-shadow-media: 0 18px 36px -24px #20211659;
+  color-scheme: light;
+}
+
+[data-theme='dark'][data-palette='parchment'] {
+  --ms-canvas: #292017;
+  --ms-canvas-image: none;
+  --ms-surface: #151310;
+  --ms-surface-subtle: #1e1a15;
+  --ms-surface-hover: #26221d;
+  --ms-fill: #26221d;
+  --ms-ink: #f1ece5;
+  --ms-ink-soft-2: #ebe6e0;
+  --ms-ink-soft: #cfc8be;
+  --ms-muted-strong: #a89f94;
+  --ms-muted: #8e8175;
+  --ms-quiet: #5f574e;
+  --ms-line: #2e2822;
+  --ms-line-strong: #494440;
+
+  --ms-accent: #e08a68;
+  --ms-accent-hover: #eba182;
+  --ms-accent-300: #a9533b;
+  --ms-on-accent: #1a0f0a;
+  --ms-accent-ink: #e08a68;
+  --ms-accent-50: #43271f;
+  --ms-accent-100: #7a3426;
+  --ms-accent-200: #a9533b;
+  --ms-accent-500: #e08a68;
+  --ms-accent-600: #eba182;
+  --ms-accent-900: #f7d5c7;
+  --ms-focus: #e08a68;
+
   --ms-shadow-sm: 0 1px 2px #00000059;
   --ms-shadow-lift: 0 16px 30px -22px #000000cc;
   --ms-shadow-media: 0 18px 36px -24px #000000e6;
@@ -186,20 +411,13 @@
   body {
     margin: 0;
     background-color: var(--ms-canvas);
-    background-image:
-      radial-gradient(1100px 520px at 50% -12%, #fffaf0a6, transparent 72%),
-      repeating-linear-gradient(90deg, #6b5f4e0a 0 1px, transparent 1px 4px);
+    background-image: var(--ms-canvas-image, none);
+    background-attachment: fixed;
     color: var(--ms-ink);
     font-family: var(--font-sans);
     font-size: var(--ms-text-body);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-  }
-
-  [data-theme='dark'] body {
-    background-image:
-      radial-gradient(1100px 520px at 50% -12%, #3a312626, transparent 72%),
-      repeating-linear-gradient(90deg, #0000001f 0 1px, transparent 1px 4px);
   }
 
   ::selection {
@@ -215,36 +433,33 @@
     color: var(--ms-muted);
     font-size: var(--ms-text-meta);
     font-weight: 600;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.08em;
   }
 
   .ms-hero-title {
-    font-family: var(--font-serif);
-    font-size: clamp(2rem, 4vw, var(--ms-text-hero));
+    font-size: clamp(1.75rem, 3.2vw, 2.25rem);
     font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: 0.04em;
+    line-height: 1.25;
+    letter-spacing: 0;
     color: var(--ms-ink);
   }
 
   .ms-hero-accent {
-    color: var(--ms-seal);
+    color: var(--ms-accent);
   }
 
   .ms-page-title {
-    font-family: var(--font-serif);
     font-size: var(--ms-text-page);
     font-weight: 600;
     line-height: 1.25;
-    letter-spacing: 0.03em;
+    letter-spacing: 0;
   }
 
   .ms-section-title {
-    font-family: var(--font-serif);
     font-size: var(--ms-text-title);
     font-weight: 600;
     line-height: 1.3;
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
   }
 
   .ms-lead {
@@ -265,9 +480,7 @@
     background: var(--ms-surface);
     border: 1px solid var(--ms-line);
     border-radius: 10px;
-    box-shadow:
-      inset 0 1px 0 #fffdf6,
-      var(--ms-shadow-sm);
+    box-shadow: var(--ms-shadow-sm);
     transition:
       border-color 0.18s ease,
       box-shadow 0.18s ease,
@@ -275,18 +488,14 @@
   }
 
   .paper-lift {
-    box-shadow:
-      inset 0 1px 0 #fffdf6,
-      var(--ms-shadow-lift);
+    box-shadow: var(--ms-shadow-lift);
   }
 
   button.paper:hover:not(:disabled),
   a.paper:hover,
   li.paper:hover {
     border-color: var(--ms-line-strong);
-    box-shadow:
-      inset 0 1px 0 #fffdf6,
-      var(--ms-shadow-lift);
+    box-shadow: var(--ms-shadow-lift);
     transform: translateY(-1px);
   }
 
@@ -308,125 +517,72 @@
     border-radius: 8px;
   }
 
-  /* ---------- 卷轴 ---------- */
+  /* ---------- 应用骨架 ---------- */
 
-  .scroll {
-    position: relative;
+  .app-shell {
     display: flex;
-    flex-direction: column;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    text-align: center;
-    cursor: pointer;
-    animation: scroll-float 7.5s ease-in-out infinite;
-    animation-delay: var(--float-delay, 0s);
+    height: 100%;
   }
 
-  .scroll-rod {
-    position: relative;
-    z-index: 2;
-    height: 15px;
-    border-radius: 8px;
-    background: linear-gradient(180deg, #8a7157 0%, #6a543d 52%, #4d3b28 100%);
-    box-shadow: 0 2px 5px #2e282040;
-  }
-
-  .scroll-rod::before,
-  .scroll-rod::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 9px;
-    height: 23px;
-    border-radius: 3px;
-    transform: translateY(-50%);
-    background: linear-gradient(180deg, #9a8062 0%, #5d4731 100%);
-    box-shadow: 0 1px 3px #2e282040;
-  }
-
-  .scroll-rod::before {
-    left: -7px;
-  }
-
-  .scroll-rod::after {
-    right: -7px;
-  }
-
-  .scroll-paper {
-    position: relative;
+  .sidebar {
     display: flex;
+    flex: none;
     flex-direction: column;
+    width: 232px;
+    padding: 14px 12px;
+    border-right: 1px solid var(--ms-line);
+  }
+
+  .nav-item {
+    display: flex;
     align-items: center;
     gap: 0.6rem;
-    min-height: 236px;
-    margin: 0 7px;
-    padding: 26px 18px 22px;
-    background:
-      linear-gradient(180deg, #fdf9ee 0%, #f8f1e0 55%, #f2e9d4 100%);
-    border-left: 1px solid var(--ms-line);
-    border-right: 1px solid var(--ms-line);
-    box-shadow:
-      0 22px 30px -26px #2e282080,
-      inset 0 0 42px #c9b8912e;
+    width: 100%;
+    border-radius: 8px;
+    padding: 0.45rem 0.65rem;
+    font-size: var(--ms-text-ui);
+    color: var(--ms-ink-soft);
+    text-align: left;
+    cursor: pointer;
     transition:
-      transform 0.3s ease,
-      box-shadow 0.3s ease;
+      background-color 0.14s ease,
+      color 0.14s ease;
   }
 
-  [data-theme='dark'] .scroll-paper {
-    background: linear-gradient(180deg, #342b20 0%, #2e261c 55%, #29211a 100%);
-    box-shadow:
-      0 22px 30px -26px #000000e6,
-      inset 0 0 42px #00000040;
-  }
-
-  .scroll:hover .scroll-paper {
-    transform: translateY(-4px);
-    box-shadow:
-      0 28px 34px -26px #2e2820a6,
-      inset 0 0 42px #c9b89140;
-  }
-
-  .scroll-title {
-    font-family: var(--font-serif);
-    font-size: 22px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
+  .nav-item:hover {
+    background: var(--ms-surface-hover);
     color: var(--ms-ink);
   }
 
-  .scroll-note {
-    color: var(--ms-muted);
-    font-size: 13px;
-    line-height: 1.65;
+  .nav-item-active,
+  .nav-item-active:hover {
+    background: var(--ms-surface);
+    color: var(--ms-ink);
+    font-weight: 600;
+    box-shadow: var(--ms-shadow-sm);
   }
 
-  .scroll-count {
-    margin-top: auto;
-    color: var(--ms-quiet);
-    font-size: var(--ms-text-meta);
-    letter-spacing: 0.08em;
-  }
-
-  .seal {
+  .brand-mark {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 5px;
-    background: var(--ms-seal);
-    color: #fbf5e8;
-    font-family: var(--font-serif);
-    font-size: 18px;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--ms-accent);
+    color: var(--ms-on-accent);
+    font-size: 14px;
     font-weight: 600;
     line-height: 1;
-    box-shadow:
-      inset 0 0 0 2px #fbf5e826,
-      0 2px 4px #b4553d40;
+  }
+
+  .content-panel {
+    height: 100%;
+    overflow-y: auto;
+    background: var(--ms-surface);
+    border: 1px solid var(--ms-line);
+    border-radius: 12px;
+    box-shadow: var(--ms-shadow-sm);
   }
 
   /* ---------- 按钮 ---------- */
@@ -656,16 +812,6 @@
   }
 }
 
-@keyframes scroll-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-7px);
-  }
-}
-
 @keyframes ms-orb-roll {
   0% {
     transform: translateY(0) scale(1);
@@ -705,22 +851,20 @@
   }
 }
 
-main > div {
+.content-panel > div {
   animation: ms-rise 0.32s cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .ms-orb,
   .ms-orb::before,
-  .scroll,
-  main > div {
+  .content-panel > div {
     animation: none;
   }
 
   button.paper:hover:not(:disabled),
   a.paper:hover,
-  li.paper:hover,
-  .scroll:hover .scroll-paper {
+  li.paper:hover {
     transform: none;
   }
 }

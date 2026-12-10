@@ -1,11 +1,12 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { applyTheme, loadTheme } from './theme'
 import 'katex/dist/katex.css'
 import './index.css'
 
-const stored = localStorage.getItem('ms-theme')
-document.documentElement.dataset.theme = stored === 'dark' || stored === 'light' ? stored : 'light'
+const initial = loadTheme()
+applyTheme(initial.palette, initial.mode)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
