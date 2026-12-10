@@ -194,7 +194,7 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
           </div>
           <div
             className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium tabular-nums ${
-              urgent ? 'bg-rose-100 text-rose-700' : 'bg-white/75 text-slate-700'
+              urgent ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700'
             }`}
           >
             剩余 {remaining === null ? '--:--' : formatClock(remaining)}
@@ -213,7 +213,7 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
               <span className="chip bg-indigo-100/80 text-indigo-700">
                 第 {current + 1} / {attempt.answers.length} 题 · {QUESTION_TYPE_LABELS[active.question.type]}
               </span>
-              <span className="chip bg-white/80 text-slate-600">{active.question.score} 分</span>
+              <span className="chip bg-slate-100 text-slate-600">{active.question.score} 分</span>
             </div>
             <div className="mt-4 text-base leading-relaxed text-slate-800">
               <RichText text={active.question.stem} />
@@ -261,7 +261,7 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
               {answeredCount} / {attempt.answers.length}
             </span>
           </div>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/70">
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
             <div
               className="h-full rounded-full bg-indigo-300 transition-all"
               style={{ width: `${progress}%` }}
@@ -279,7 +279,7 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
                       ? 'btn-primary shadow-sm'
                       : done
                         ? 'bg-indigo-100/90 text-indigo-700 hover:bg-indigo-100'
-                        : 'bg-white/75 text-slate-500 hover:bg-white'
+                        : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
                   }`}
                 >
                   {item.question.seq}

@@ -37,7 +37,7 @@ const STATUS_LABELS: Record<Exam['status'], string> = {
 }
 
 const STATUS_STYLES: Record<Exam['status'], string> = {
-  draft: 'bg-white/75 text-slate-600',
+  draft: 'bg-slate-100 text-slate-600',
   generating: 'bg-sky-100/90 text-sky-700',
   ready: 'bg-emerald-100/85 text-emerald-700',
   failed: 'bg-rose-100/85 text-rose-700'
@@ -82,7 +82,7 @@ function QuestionCard({ question, showAnswers }: { question: Question; showAnswe
           <span className="shrink-0 font-medium text-slate-500">{question.seq}.</span>
           <RichText text={question.stem} className="min-w-0 flex-1" />
         </div>
-        <span className="chip shrink-0 bg-white/75 text-slate-600">{question.score} 分</span>
+        <span className="chip shrink-0 bg-slate-100 text-slate-600">{question.score} 分</span>
       </div>
 
       <Figure svg={question.figure} className="rich-figure" />
@@ -122,7 +122,7 @@ function QuestionCard({ question, showAnswers }: { question: Question; showAnswe
       {question.reviewNote && (
         <div
           className={`mt-3 rounded-2xl px-4 py-2.5 text-xs ${
-            flagged ? 'bg-amber-100/70 text-amber-700' : 'bg-white/60 text-slate-600'
+            flagged ? 'bg-amber-100/70 text-amber-700' : 'bg-slate-100 text-slate-600'
           }`}
         >
           {flagged ? '需要人工确认：' : ''}
@@ -238,7 +238,7 @@ function AnswerField({ question, onChange }: { question: Question; onChange: (ne
             className={`h-9 w-9 rounded-2xl text-sm font-medium transition ${
               picked.includes(option.label)
                 ? 'btn-primary'
-                : 'bg-white/80 text-slate-700 hover:bg-white'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
             {option.label}
@@ -696,7 +696,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
               {current.progressDone} / {current.progressTotal}
             </span>
           </div>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/80">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
             <div
               className="h-full rounded-full bg-indigo-300 transition-all"
               style={{ width: `${progressPercent}%` }}

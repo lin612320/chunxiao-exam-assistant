@@ -24,7 +24,7 @@ function AnswerBlock({ item }: { item: AttemptAnswer }) {
   const full = item.graded && item.score >= item.question.score
   const zero = item.graded && item.score <= 0
   const badge = !item.graded
-    ? { text: '待人工核对', className: 'bg-white/70 text-slate-600' }
+    ? { text: '待人工核对', className: 'bg-slate-100 text-slate-600' }
     : full
       ? { text: '正确', className: 'bg-emerald-100/90 text-emerald-700' }
       : zero

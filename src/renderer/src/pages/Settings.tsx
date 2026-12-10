@@ -230,7 +230,7 @@ export function Settings() {
                 <div className="mt-1 text-sm text-emerald-700">
                   模型 {testResult.model} · 耗时 {testResult.latencyMs} ms
                 </div>
-                <pre className="mt-2 overflow-x-auto rounded bg-white/80 p-2 text-xs text-slate-700">
+                <pre className="mt-2 overflow-x-auto rounded bg-slate-100 p-2 text-xs text-slate-700">
                   {JSON.stringify(testResult.sample, null, 2)}
                 </pre>
               </>

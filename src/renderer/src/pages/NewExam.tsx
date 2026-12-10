@@ -164,7 +164,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
     <div className="flex items-center gap-2 text-xs">
       <span
         className={`chip ${
-          step === 'form' ? 'bg-indigo-100 text-indigo-700' : 'bg-white/70 text-slate-500'
+          step === 'form' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500'
         }`}
       >
         1 · 填写规格
@@ -172,7 +172,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
       <span className="h-px w-6 bg-slate-300" />
       <span
         className={`chip ${
-          step === 'blueprint' ? 'bg-indigo-100 text-indigo-700' : 'bg-white/70 text-slate-500'
+          step === 'blueprint' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500'
         }`}
       >
         2 · 确认蓝图
@@ -215,7 +215,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
 
         <div className="glass overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-white/60 text-left text-slate-600">
+            <thead className="bg-slate-100 text-left text-slate-600">
               <tr>
                 <th className="w-14 px-4 py-3 font-medium">序号</th>
                 <th className="w-24 px-4 py-3 font-medium">题型</th>
@@ -357,7 +357,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
           <ul className="mt-3 space-y-2">
             {materials.map((material) => (
               <li key={material.id}>
-                <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/60 px-4 py-2.5 text-sm transition hover:border-indigo-300 hover:bg-white">
+                <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 bg-slate-100/60 px-4 py-2.5 text-sm transition hover:border-indigo-300 hover:bg-slate-100">
                   <input
                     type="checkbox"
                     className="h-4 w-4 accent-indigo-600"

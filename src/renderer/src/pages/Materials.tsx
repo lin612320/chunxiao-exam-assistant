@@ -75,9 +75,9 @@ export function Materials() {
                 <div className="min-w-0">
                   <div className="truncate text-sm font-medium text-slate-800">{material.filename}</div>
                   <div className="mt-2 flex flex-wrap gap-2 text-xs text-slate-600">
-                    <span className="rounded-full bg-white/70 px-2.5 py-1">{material.pageCount} 页</span>
-                    <span className="rounded-full bg-white/70 px-2.5 py-1">{material.chunkCount} 个片段</span>
-                    <span className="rounded-full bg-white/70 px-2.5 py-1">{formatSize(material.sizeBytes)}</span>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-1">{material.pageCount} 页</span>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-1">{material.chunkCount} 个片段</span>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-1">{formatSize(material.sizeBytes)}</span>
                   </div>
                 </div>
                 <button
