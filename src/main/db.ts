@@ -109,6 +109,15 @@ const MIGRATIONS: Migration[] = [
       last_wrong_at TEXT NOT NULL,
       dismissed INTEGER NOT NULL DEFAULT 0
     )`
+  },
+  {
+    name: '007_exam_scope',
+    sql: `ALTER TABLE exams ADD COLUMN scope_plan_json TEXT;
+    ALTER TABLE exams ADD COLUMN local_hits INTEGER NOT NULL DEFAULT 0`
+  },
+  {
+    name: '008_question_figure',
+    sql: `ALTER TABLE questions ADD COLUMN figure_svg TEXT`
   }
 ]
 

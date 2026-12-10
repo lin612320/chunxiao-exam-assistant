@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { DIFFICULTY_LABELS, QUESTION_TYPE_LABELS, type WrongBookEntry } from '@shared/exam'
+import { Figure, RichText } from '../components/RichText'
 
 function formatTime(value: string): string {
   const date = new Date(value)
@@ -66,16 +67,21 @@ export function WrongBook() {
           {entries.map((entry) => (
             <li key={entry.question.id} className="glass rounded-3xl p-6">
               <div className="flex items-start justify-between gap-4">
-                <div className="text-sm leading-relaxed text-slate-800">{entry.question.stem}</div>
+                <RichText
+                  text={entry.question.stem}
+                  className="min-w-0 flex-1 text-sm leading-relaxed text-slate-800"
+                />
                 <span className="chip shrink-0 bg-rose-100/80 text-rose-700">错 {entry.wrongCount} 次</span>
               </div>
+
+              <Figure svg={entry.question.figure} className="rich-figure" />
 
               {entry.question.options && (
                 <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
                   {entry.question.options.map((option) => (
                     <li key={option.label}>
                       <span className="mr-2 font-medium text-slate-500">{option.label}.</span>
-                      {option.text}
+                      <RichText text={option.text} inline />
                     </li>
                   ))}
                 </ul>
@@ -88,11 +94,11 @@ export function WrongBook() {
                 </div>
                 <div className="text-slate-700">
                   <span className="font-medium text-slate-800">参考答案：</span>
-                  {entry.question.answer}
+                  <RichText text={entry.question.answer} inline />
                 </div>
                 <div className="leading-relaxed text-slate-600">
                   <span className="font-medium text-slate-800">解析：</span>
-                  {entry.question.explanation}
+                  <RichText text={entry.question.explanation} />
                 </div>
               </div>
 

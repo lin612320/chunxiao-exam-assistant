@@ -36,6 +36,28 @@ function loadChunks(materialIds: string[]): ChunkRow[] {
     .all(...materialIds) as ChunkRow[]
 }
 
+export function retrieveOutline(materialIds: string[], perMaterial = 3): MaterialExcerpt[] {
+  if (materialIds.length === 0) return []
+
+  const rows = getDb()
+    .prepare(
+      `SELECT id, material_id, page_index, text, filename FROM (
+         SELECT c.id, c.material_id, c.page_index, c.text, m.filename,
+                row_number() OVER (PARTITION BY c.material_id ORDER BY c.seq) AS rank
+         FROM material_chunks c JOIN materials m ON m.id = c.material_id
+         WHERE c.material_id IN (${materialIds.map(() => '?').join(', ')})
+       ) WHERE rank <= ?`
+    )
+    .all(...materialIds, perMaterial) as ChunkRow[]
+
+  return rows.map((chunk) => ({
+    materialId: chunk.material_id,
+    filename: chunk.filename,
+    pageIndex: chunk.page_index,
+    text: chunk.text
+  }))
+}
+
 export function retrieveExcerpts(params: {
   materialIds: string[]
   queries: string[]

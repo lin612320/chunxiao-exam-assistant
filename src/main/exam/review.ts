@@ -3,7 +3,8 @@ import {
   QUESTION_TYPE_LABELS,
   ReviewIssueSchema,
   type ExamSpec,
-  type Question
+  type Question,
+  type ScopePlan
 } from '../../shared/exam'
 import { generateStructured } from '../llm/structured'
 import type { LlmCredentials } from './blueprint'
@@ -16,12 +17,15 @@ const SYSTEM_PROMPT = `你是一位严格的试卷审校专家。请审查给定
 如果题目没有问题，不要报告。index 必须是对应题目的序号。
 
 重要：只有单选题和多选题带选项。判断题、填空题、简答题、计算题本来就没有选项，答案直接是"正确/错误"或文本，
-不要因为这类题目缺少选项而报告问题，也不要要求它们统一成选项格式。`
+不要因为这类题目缺少选项而报告问题，也不要要求它们统一成选项格式。
+
+题目中的数学公式使用 LaTeX（$...$ 或 $$...$$），表格使用 Markdown，这是正常格式，不要因此报告问题。`
 
 const REVIEW_BATCH_SIZE = 10
 
 export async function reviewQuestions(params: {
   spec: ExamSpec
+  plan: ScopePlan | null
   questions: Question[]
   llm: LlmCredentials
 }): Promise<Map<string, string>> {
@@ -44,7 +48,7 @@ export async function reviewQuestions(params: {
       ...params.llm,
       system: SYSTEM_PROMPT,
       user: [
-        describeCourse(params.spec),
+        describeCourse(params.spec, params.plan),
         '',
         '待审题目：',
         '',

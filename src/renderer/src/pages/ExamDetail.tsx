@@ -16,6 +16,7 @@ import {
   type QuestionType
 } from '@shared/exam'
 import { useAppStore } from '../store'
+import { Figure, RichText } from '../components/RichText'
 
 type ExamDetailProps = {
   examId: string
@@ -76,28 +77,36 @@ function QuestionCard({ question, showAnswers }: { question: Question; showAnswe
   return (
     <li className={`glass rounded-3xl p-6 ${flagged ? 'border-amber-200' : ''}`}>
       <div className="flex items-start justify-between gap-4">
-        <div className="text-sm leading-relaxed text-slate-800">
-          <span className="mr-2 font-medium text-slate-500">{question.seq}.</span>
-          {question.stem}
+        <div className="flex min-w-0 flex-1 items-start gap-2 text-sm leading-relaxed text-slate-800">
+          <span className="shrink-0 font-medium text-slate-500">{question.seq}.</span>
+          <RichText text={question.stem} className="min-w-0 flex-1" />
         </div>
         <span className="chip shrink-0 bg-white/75 text-slate-600">{question.score} 分</span>
       </div>
+
+      <Figure svg={question.figure} className="rich-figure" />
 
       {question.options && (
         <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
           {question.options.map((option) => (
             <li key={option.label}>
               <span className="mr-2 font-medium text-slate-500">{option.label}.</span>
-              {option.text}
+              <RichText text={option.text} inline />
             </li>
           ))}
         </ul>
       )}
 
       {showAnswers && (
-        <div className="answer-box mt-4 p-4 text-sm">
-          <div className="font-medium text-slate-800">答案：{question.answer}</div>
-          <div className="mt-1.5 leading-relaxed text-slate-600">解析：{question.explanation}</div>
+        <div className="answer-box mt-4 space-y-1.5 p-4 text-sm">
+          <div className="text-slate-700">
+            <span className="font-medium text-slate-800">答案：</span>
+            <RichText text={question.answer} inline />
+          </div>
+          <div className="leading-relaxed text-slate-600">
+            <span className="font-medium text-slate-800">解析：</span>
+            <RichText text={question.explanation} />
+          </div>
         </div>
       )}
 
@@ -341,6 +350,20 @@ function QuestionEditor({
           value={question.explanation}
           onChange={(event) => onChange({ ...question, explanation: event.target.value })}
         />
+      </div>
+
+      <div className="mt-4">
+        <span className="label">配图（SVG，可留空）</span>
+        <textarea
+          className="field font-mono text-xs"
+          rows={3}
+          placeholder="<svg viewBox=&quot;0 0 400 300&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;>…</svg>"
+          value={question.figure ?? ''}
+          onChange={(event) =>
+            onChange({ ...question, figure: event.target.value === '' ? null : event.target.value })
+          }
+        />
+        <Figure svg={question.figure} className="rich-figure" />
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">

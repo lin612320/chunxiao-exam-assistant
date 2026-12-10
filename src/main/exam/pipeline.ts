@@ -8,10 +8,12 @@ import type {
   Option,
   Question,
   QuestionType,
+  ScopePlan,
   SearchResult
 } from '../../shared/exam'
+import { sanitizeSvg } from '../../shared/svg'
 import { retrieveExcerpts } from '../materials/retrieve'
-import { collectSources } from '../search'
+import { collectSources, isSearchEnabled } from '../search'
 import { API_KEY_SECRET, getSecret } from '../secret'
 import { getLlmSettings } from '../settings'
 import { assignBlueprint, type LlmCredentials } from './blueprint'
@@ -32,6 +34,7 @@ import {
   updateQuestion
 } from './repo'
 import { reviewQuestions } from './review'
+import { interpretScope } from './scope'
 import { buildSlots, chunk } from './slots'
 import {
   findDuplicateStems,
@@ -43,12 +46,14 @@ import {
 
 const BATCH_SIZE = 6
 const MAX_SINGLE_RETRIES = 2
+const LOCAL_SUFFICIENT = 4
 
 type Draft = {
   stem: string
   options: Option[] | null
   answer: string
   explanation: string
+  figure: string | null
   sourceKind: 'web' | 'material' | 'model'
   sourceRef: string | null
   problem: string | null
@@ -62,18 +67,32 @@ function requireCredentials(): LlmCredentials {
   return { ...getLlmSettings(), apiKey }
 }
 
-function buildReferencesFor(params: {
+async function buildReferencesFor(params: {
   spec: ExamSpec
   sources: SearchResult[]
   queries: string[]
-}): Reference[] {
+}): Promise<Reference[]> {
   const excerpts = retrieveExcerpts({
     materialIds: params.spec.materialIds,
     queries: params.queries,
     perQuery: 2,
     limit: 8
   })
-  return buildReferences(params.sources, excerpts)
+
+  if (params.sources.length > 0 || excerpts.length >= LOCAL_SUFFICIENT) {
+    return buildReferences(params.sources, excerpts)
+  }
+  const sources = await collectWebFallback(params.queries.slice(0, 2))
+  return buildReferences(sources, excerpts)
+}
+
+async function collectWebFallback(queries: string[]): Promise<SearchResult[]> {
+  if (queries.length === 0 || !isSearchEnabled()) return []
+  try {
+    return await collectSources(queries)
+  } catch {
+    return []
+  }
 }
 
 function toDraft(slot: BlueprintItem, generated: GeneratedQuestion, references: Reference[]): Draft {
@@ -87,6 +106,7 @@ function toDraft(slot: BlueprintItem, generated: GeneratedQuestion, references: 
     options,
     answer,
     explanation,
+    figure: sanitizeSvg(generated.figure),
     sourceKind: source.kind,
     sourceRef: source.ref,
     problem: validateQuestion(slot.type, { stem, options, answer, explanation })
@@ -95,12 +115,13 @@ function toDraft(slot: BlueprintItem, generated: GeneratedQuestion, references: 
 
 async function regenerateUntilValid(params: {
   spec: ExamSpec
+  plan: ScopePlan | null
   sources: SearchResult[]
   llm: LlmCredentials
   slot: BlueprintItem
   draft: Draft
 }): Promise<Draft> {
-  const references = buildReferencesFor({
+  const references = await buildReferencesFor({
     spec: params.spec,
     sources: params.sources,
     queries: [slotQuery(params.spec, params.slot)]
@@ -112,6 +133,7 @@ async function regenerateUntilValid(params: {
     attempts++
     const [generated] = await generateForSlots({
       spec: params.spec,
+      plan: params.plan,
       slots: [params.slot],
       references,
       llm: params.llm,
@@ -135,6 +157,7 @@ function toQuestion(seq: number, slot: BlueprintItem, draft: Draft): Omit<Questi
     options: draft.options,
     answer: draft.answer,
     explanation: draft.explanation,
+    figure: draft.figure,
     knowledgePoints: [slot.knowledgePoint],
     difficulty: slot.difficulty,
     sourceKind: draft.sourceKind,
@@ -148,13 +171,19 @@ export async function createExam(spec: ExamSpec): Promise<Exam> {
   const llm = requireCredentials()
   const id = randomUUID()
   const slots = buildSlots(spec)
-  const sources = await collectSources(buildSearchQueries(spec))
-  const references = buildReferencesFor({
-    spec,
-    sources,
-    queries: [`${spec.course} ${spec.scope}`]
+  const plan = await interpretScope({ spec, llm })
+
+  const excerpts = retrieveExcerpts({
+    materialIds: spec.materialIds,
+    queries: [spec.course, ...plan.keywords],
+    perQuery: 2,
+    limit: 8
   })
-  const blueprint = await assignBlueprint({ spec, slots, references, llm })
+  const localHits = excerpts.length
+  const sources =
+    localHits >= LOCAL_SUFFICIENT ? [] : await collectWebFallback(buildSearchQueries(spec, plan))
+  const references = buildReferences(sources, excerpts)
+  const blueprint = await assignBlueprint({ spec, plan, slots, references, llm })
 
   insertExam({
     id,
@@ -162,6 +191,8 @@ export async function createExam(spec: ExamSpec): Promise<Exam> {
     spec,
     blueprint,
     sources,
+    scopePlan: plan,
+    localHits,
     status: 'draft'
   })
 
@@ -201,7 +232,7 @@ export async function generateExam(id: string): Promise<void> {
     clearQuestions(id)
 
     const llm = requireCredentials()
-    const { spec, blueprint, sources } = exam
+    const { spec, blueprint, sources, scopePlan: plan } = exam
     const batches = chunk(blueprint, BATCH_SIZE)
     const totalSteps = batches.length + 3
     let step = 0
@@ -210,12 +241,12 @@ export async function generateExam(id: string): Promise<void> {
     for (const batch of batches) {
       step++
       setExamProgress(id, '生成题目', step, totalSteps)
-      const references = buildReferencesFor({
+      const references = await buildReferencesFor({
         spec,
         sources,
         queries: batch.map((slot) => slotQuery(spec, slot))
       })
-      const generated = await generateForSlots({ spec, slots: batch, references, llm })
+      const generated = await generateForSlots({ spec, plan, slots: batch, references, llm })
       generated.forEach((question, index) => {
         drafts.set(batch[index].id, toDraft(batch[index], question, references))
       })
@@ -227,7 +258,7 @@ export async function generateExam(id: string): Promise<void> {
     for (const slot of blueprint) {
       const draft = drafts.get(slot.id)
       if (!draft) throw new Error(`槽位 ${slot.id} 未生成题目`)
-      ordered.push(await regenerateUntilValid({ spec, sources, llm, slot, draft }))
+      ordered.push(await regenerateUntilValid({ spec, plan, sources, llm, slot, draft }))
     }
 
     blueprint.forEach((slot, index) => {
@@ -240,9 +271,10 @@ export async function generateExam(id: string): Promise<void> {
     for (const index of findDuplicateStems(inserted.map((question) => question.stem))) {
       const question = inserted[index]
       const slot = blueprint[question.seq - 1]
-      const references = buildReferencesFor({ spec, sources, queries: [slotQuery(spec, slot)] })
+      const references = await buildReferencesFor({ spec, sources, queries: [slotQuery(spec, slot)] })
       const [generated] = await generateForSlots({
         spec,
+        plan,
         slots: [slot],
         references,
         llm,
@@ -256,6 +288,7 @@ export async function generateExam(id: string): Promise<void> {
         options: draft.options,
         answer: draft.answer,
         explanation: draft.explanation,
+        figure: draft.figure,
         sourceKind: draft.sourceKind,
         sourceRef: draft.sourceRef
       })
@@ -264,14 +297,15 @@ export async function generateExam(id: string): Promise<void> {
     step++
     setExamProgress(id, '审校', step, totalSteps)
     const reviewed = listQuestions(id)
-    const issues = await reviewQuestions({ spec, questions: reviewed, llm })
+    const issues = await reviewQuestions({ spec, plan, questions: reviewed, llm })
     for (const [questionId, issue] of issues) {
       const question = reviewed.find((item) => item.id === questionId)
       if (!question) continue
       const slot = blueprint[question.seq - 1]
-      const references = buildReferencesFor({ spec, sources, queries: [slotQuery(spec, slot)] })
+      const references = await buildReferencesFor({ spec, sources, queries: [slotQuery(spec, slot)] })
       const [generated] = await generateForSlots({
         spec,
+        plan,
         slots: [slot],
         references,
         llm,
@@ -287,6 +321,7 @@ export async function generateExam(id: string): Promise<void> {
           options: draft.options,
           answer: draft.answer,
           explanation: draft.explanation,
+          figure: draft.figure,
           sourceKind: draft.sourceKind,
           sourceRef: draft.sourceRef,
           reviewStatus: 'ok',
@@ -360,6 +395,7 @@ export function editQuestion(examId: string, question: Question): Question {
     options,
     answer,
     explanation,
+    figure: sanitizeSvg(question.figure),
     knowledgePoints,
     reviewStatus: 'ok',
     reviewNote: null
@@ -401,14 +437,21 @@ export async function addQuestion(
     difficulty: exam.spec.difficulty === 'mixed' ? 'medium' : (exam.spec.difficulty as Difficulty)
   }
 
-  const references = buildReferencesFor({
+  const references = await buildReferencesFor({
     spec: exam.spec,
     sources: exam.sources,
     queries: [`${exam.spec.course} ${slot.knowledgePoint}`]
   })
-  const [generated] = await generateForSlots({ spec: exam.spec, slots: [slot], references, llm })
+  const [generated] = await generateForSlots({
+    spec: exam.spec,
+    plan: exam.scopePlan,
+    slots: [slot],
+    references,
+    llm
+  })
   const draft = await regenerateUntilValid({
     spec: exam.spec,
+    plan: exam.scopePlan,
     sources: exam.sources,
     llm,
     slot,
@@ -437,7 +480,7 @@ export async function regenerateQuestion(
     difficulty: question.difficulty
   }
 
-  const references = buildReferencesFor({
+  const references = await buildReferencesFor({
     spec: exam.spec,
     sources: exam.sources,
     queries: [`${exam.spec.course} ${slot.knowledgePoint}`]
@@ -447,6 +490,7 @@ export async function regenerateQuestion(
 
   const [generated] = await generateForSlots({
     spec: exam.spec,
+    plan: exam.scopePlan,
     slots: [slot],
     references,
     llm,
@@ -454,6 +498,7 @@ export async function regenerateQuestion(
   })
   const draft = await regenerateUntilValid({
     spec: exam.spec,
+    plan: exam.scopePlan,
     sources: exam.sources,
     llm,
     slot,

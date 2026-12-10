@@ -309,6 +309,54 @@
     color: #332a7a;
     box-shadow: 0 10px 20px -16px rgba(93, 108, 226, 0.9);
   }
+
+  /* ---------- 富文本：公式、表格、配图 ---------- */
+
+  .rich-text p {
+    margin: 0.3rem 0;
+  }
+
+  .rich-text p:first-child {
+    margin-top: 0;
+  }
+
+  .rich-text p:last-child {
+    margin-bottom: 0;
+  }
+
+  .rich-table {
+    margin: 0.5rem 0;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .rich-table th,
+  .rich-table td {
+    border: 1px solid rgba(120, 110, 160, 0.22);
+    padding: 0.35rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .rich-table th {
+    background: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+  }
+
+  .rich-figure {
+    margin-top: 0.75rem;
+  }
+
+  .rich-figure svg {
+    max-width: 100%;
+    max-height: 18rem;
+    height: auto;
+  }
+
+  .rich-text .katex-display {
+    margin: 0.5rem 0;
+  }
 }
 
 @keyframes drift {

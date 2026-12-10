@@ -5,6 +5,7 @@ import {
   type Attempt,
   type AttemptAnswer
 } from '@shared/exam'
+import { Figure, RichText } from '../components/RichText'
 
 type AttemptResultProps = {
   attemptId: string
@@ -32,9 +33,9 @@ function AnswerBlock({ item }: { item: AttemptAnswer }) {
   return (
     <li className="glass rounded-3xl p-6">
       <div className="flex items-start justify-between gap-4">
-        <div className="text-sm leading-relaxed text-slate-800">
-          <span className="mr-2 font-medium text-slate-500">{item.question.seq}.</span>
-          {item.question.stem}
+        <div className="flex min-w-0 flex-1 items-start gap-2 text-sm leading-relaxed text-slate-800">
+          <span className="shrink-0 font-medium text-slate-500">{item.question.seq}.</span>
+          <RichText text={item.question.stem} className="min-w-0 flex-1" />
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <span className={`chip ${badge.className}`}>{badge.text}</span>
@@ -44,12 +45,14 @@ function AnswerBlock({ item }: { item: AttemptAnswer }) {
         </div>
       </div>
 
+      <Figure svg={item.question.figure} className="rich-figure" />
+
       {item.question.options && (
         <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
           {item.question.options.map((option) => (
             <li key={option.label}>
               <span className="mr-2 font-medium text-slate-500">{option.label}.</span>
-              {option.text}
+              <RichText text={option.text} inline />
             </li>
           ))}
         </ul>
@@ -62,11 +65,11 @@ function AnswerBlock({ item }: { item: AttemptAnswer }) {
         </div>
         <div className="text-slate-700">
           <span className="font-medium text-slate-800">参考答案：</span>
-          {item.question.answer}
+          <RichText text={item.question.answer} inline />
         </div>
         <div className="leading-relaxed text-slate-600">
           <span className="font-medium text-slate-800">解析：</span>
-          {item.question.explanation}
+          <RichText text={item.question.explanation} />
         </div>
         {item.feedback && <div className="text-slate-600">评语：{item.feedback}</div>}
       </div>

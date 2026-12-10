@@ -10,6 +10,7 @@ import {
   type Option,
   type Question,
   type QuestionType,
+  type ScopePlan,
   type SearchResult,
   type SourceKind
 } from '../../shared/exam'
@@ -21,6 +22,8 @@ type ExamRow = {
   spec_json: string
   blueprint_json: string
   sources_json: string
+  scope_plan_json: string | null
+  local_hits: number
   status: ExamStatus
   progress_step: string
   progress_done: number
@@ -40,6 +43,7 @@ type QuestionRow = {
   options_json: string | null
   answer: string
   explanation: string
+  figure_svg: string | null
   knowledge_points_json: string
   difficulty: Difficulty
   source_kind: SourceKind
@@ -59,6 +63,8 @@ function mapExam(row: ExamRow): Exam {
     spec: parseSpec(row.spec_json),
     blueprint: JSON.parse(row.blueprint_json) as BlueprintItem[],
     sources: JSON.parse(row.sources_json) as SearchResult[],
+    scopePlan: row.scope_plan_json ? (JSON.parse(row.scope_plan_json) as ScopePlan) : null,
+    localHits: row.local_hits ?? 0,
     status: row.status,
     progressStep: row.progress_step,
     progressDone: row.progress_done,
@@ -79,6 +85,7 @@ function mapQuestion(row: QuestionRow): Question {
     options: row.options_json ? (JSON.parse(row.options_json) as Option[]) : null,
     answer: row.answer,
     explanation: row.explanation,
+    figure: row.figure_svg ?? null,
     knowledgePoints: JSON.parse(row.knowledge_points_json) as string[],
     difficulty: row.difficulty,
     sourceKind: row.source_kind,
@@ -94,13 +101,15 @@ export function insertExam(params: {
   spec: ExamSpec
   blueprint: BlueprintItem[]
   sources: SearchResult[]
+  scopePlan: ScopePlan | null
+  localHits: number
   status: ExamStatus
 }): void {
   const now = new Date().toISOString()
   getDb()
     .prepare(
-      `INSERT INTO exams (id, title, spec_json, blueprint_json, sources_json, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO exams (id, title, spec_json, blueprint_json, sources_json, scope_plan_json, local_hits, status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       params.id,
@@ -108,6 +117,8 @@ export function insertExam(params: {
       JSON.stringify(params.spec),
       JSON.stringify(params.blueprint),
       JSON.stringify(params.sources),
+      params.scopePlan ? JSON.stringify(params.scopePlan) : null,
+      params.localHits,
       params.status,
       now,
       now
@@ -181,8 +192,8 @@ export function insertQuestion(examId: string, question: Omit<Question, 'id'>): 
   getDb()
     .prepare(
       `INSERT INTO questions (id, exam_id, seq, type, score, stem, options_json, answer, explanation,
-         knowledge_points_json, difficulty, source_kind, source_ref, review_status, review_note)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         figure_svg, knowledge_points_json, difficulty, source_kind, source_ref, review_status, review_note)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       id,
@@ -194,6 +205,7 @@ export function insertQuestion(examId: string, question: Omit<Question, 'id'>): 
       question.options ? JSON.stringify(question.options) : null,
       question.answer,
       question.explanation,
+      question.figure,
       JSON.stringify(question.knowledgePoints),
       question.difficulty,
       question.sourceKind,
@@ -208,7 +220,7 @@ export function updateQuestion(question: Question): void {
   getDb()
     .prepare(
       `UPDATE questions SET type = ?, score = ?, stem = ?, options_json = ?, answer = ?, explanation = ?,
-         knowledge_points_json = ?, difficulty = ?, source_kind = ?, source_ref = ?,
+         figure_svg = ?, knowledge_points_json = ?, difficulty = ?, source_kind = ?, source_ref = ?,
          review_status = ?, review_note = ? WHERE id = ?`
     )
     .run(
@@ -218,6 +230,7 @@ export function updateQuestion(question: Question): void {
       question.options ? JSON.stringify(question.options) : null,
       question.answer,
       question.explanation,
+      question.figure,
       JSON.stringify(question.knowledgePoints),
       question.difficulty,
       question.sourceKind,

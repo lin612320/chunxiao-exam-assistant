@@ -5,6 +5,7 @@ import {
   type BlueprintItem,
   type ExamSpec,
   type MaterialExcerpt,
+  type ScopePlan,
   type SearchResult
 } from '../../shared/exam'
 
@@ -32,20 +33,15 @@ export function buildReferences(sources: SearchResult[], excerpts: MaterialExcer
   ]
 }
 
-export function buildSearchQueries(spec: ExamSpec): string[] {
+export function buildSearchQueries(spec: ExamSpec, plan: ScopePlan | null): string[] {
   const queries = [`${spec.course} 期末考试 知识点 重点`]
 
   if (spec.textbook.trim() !== '') {
     queries.push(`${spec.course} ${spec.textbook.trim()} 教材 章节 考点`)
   }
 
-  const scopeLines = spec.scope
-    .split(/[\n;；]/)
-    .map((line) => line.trim())
-    .filter((line) => line !== '')
-    .slice(0, 2)
-  for (const line of scopeLines) {
-    queries.push(`${spec.course} ${line} 考点`)
+  for (const keyword of (plan?.keywords ?? []).slice(0, 2)) {
+    queries.push(`${spec.course} ${keyword} 考点`)
   }
 
   if (queries.length < 3) {
@@ -68,11 +64,14 @@ export function buildKnowledgeContext(references: Reference[]): string {
   ].join('\n\n')
 }
 
-export function describeCourse(spec: ExamSpec): string {
+export function describeCourse(spec: ExamSpec, plan: ScopePlan | null = null): string {
   const lines = [`课程：${spec.course}`, `专业：${spec.major}`]
   if (spec.textbook.trim() !== '') lines.push(`教材：${spec.textbook.trim()}`)
+  lines.push(`考试范围：${spec.scope}`)
+  if (plan) {
+    lines.push(`范围解读：${plan.summary}`, `覆盖章节：${plan.chapters.join('、')}`)
+  }
   lines.push(
-    `考试范围：${spec.scope}`,
     `满分：${spec.totalScore} 分`,
     `目标难度：${DIFFICULTY_TARGET_LABELS[spec.difficulty]}`
   )

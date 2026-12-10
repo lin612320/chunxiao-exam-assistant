@@ -5,6 +5,7 @@ import {
   type AttemptAnswer,
   type Question
 } from '@shared/exam'
+import { Figure, RichText } from '../components/RichText'
 
 type ExamTakeProps = {
   attemptId: string
@@ -60,7 +61,7 @@ function AnswerInput({
               className={`option-button ${picked.includes(option.label) ? 'option-button-picked' : ''}`}
             >
               <span className="font-medium text-slate-500">{option.label}.</span>
-              <span>{option.text}</span>
+              <RichText text={option.text} inline />
             </button>
           </li>
         ))}
@@ -213,7 +214,10 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
               </span>
               <span className="chip bg-white/80 text-slate-600">{active.question.score} 分</span>
             </div>
-            <div className="mt-4 text-base leading-relaxed text-slate-800">{active.question.stem}</div>
+            <div className="mt-4 text-base leading-relaxed text-slate-800">
+              <RichText text={active.question.stem} />
+            </div>
+            <Figure svg={active.question.figure} className="rich-figure" />
             <AnswerInput
               question={active.question}
               value={answers[active.question.id] ?? ''}

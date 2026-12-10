@@ -10,7 +10,8 @@ import {
   type BlueprintItem,
   type Difficulty,
   type DifficultyTarget,
-  type QuestionType
+  type QuestionType,
+  type ScopePlan
 } from '@shared/exam'
 import { useAppStore } from '../store'
 
@@ -36,6 +37,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
   const saveBlueprint = useAppStore((state) => state.saveBlueprint)
   const generateExam = useAppStore((state) => state.generateExam)
   const materials = useAppStore((state) => state.materials)
+  const uploadMaterials = useAppStore((state) => state.uploadMaterials)
 
   const [step, setStep] = useState<'form' | 'blueprint'>('form')
   const [major, setMajor] = useState('')
@@ -50,16 +52,38 @@ export function NewExam({ onOpenExam }: NewExamProps) {
 
   const [examId, setExamId] = useState<string | null>(null)
   const [blueprint, setBlueprint] = useState<BlueprintItem[]>([])
+  const [scopePlan, setScopePlan] = useState<ScopePlan | null>(null)
+  const [localHits, setLocalHits] = useState(0)
   const [sourceCount, setSourceCount] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const sectionTotal = sections.reduce((sum, section) => sum + section.count * section.scoreEach, 0)
   const totalMatches = Math.abs(sectionTotal - Number(totalScore)) < 0.01
 
   useEffect(() => {
-    setMaterialIds(materials.map((material) => material.id))
+    setMaterialIds((current) => {
+      const known = new Set(current)
+      const added = materials.map((material) => material.id).filter((id) => !known.has(id))
+      return added.length === 0 ? current : [...current, ...added]
+    })
   }, [materials])
+
+  async function handleUpload() {
+    setError(null)
+    const paths = await window.api.pickMaterialFiles()
+    if (paths.length === 0) return
+
+    setUploading(true)
+    try {
+      await uploadMaterials(paths)
+    } catch (cause) {
+      setError(toMessage(cause))
+    } finally {
+      setUploading(false)
+    }
+  }
 
   function toggleMaterial(id: string) {
     setMaterialIds(
@@ -110,6 +134,8 @@ export function NewExam({ onOpenExam }: NewExamProps) {
       const exam = await createExam(parsed.data)
       setExamId(exam.id)
       setBlueprint(exam.blueprint)
+      setScopePlan(exam.scopePlan)
+      setLocalHits(exam.localHits)
       setSourceCount(exam.sources.length)
       setStep('blueprint')
     } catch (cause) {
@@ -163,11 +189,22 @@ export function NewExam({ onOpenExam }: NewExamProps) {
           <p className="text-sm text-slate-600">
             蓝图决定了每道题考哪个知识点、什么难度。确认无误后开始生成试卷，也可以直接修改下面的内容。
           </p>
-          <p className="text-sm text-slate-500">
-            {sourceCount > 0
-              ? `已联网检索到 ${sourceCount} 条参考资料。`
-              : '未启用联网搜索，题目将完全依据模型知识生成。'}
-          </p>
+          <div className="glass space-y-1.5 rounded-2xl px-5 py-4 text-sm text-slate-600">
+            <div>
+              <span className="font-medium text-slate-700">资料依据：</span>
+              {localHits > 0 ? `本地资料命中 ${localHits} 段` : '本地资料未命中'}
+              {sourceCount > 0 ? `，联网补充 ${sourceCount} 条` : '，未联网检索'}
+            </div>
+            {scopePlan && (
+              <div>
+                <span className="font-medium text-slate-700">范围解读：</span>
+                {scopePlan.summary}
+              </div>
+            )}
+            {scopePlan && scopePlan.chapters.length > 0 && (
+              <div className="text-xs text-slate-500">覆盖章节：{scopePlan.chapters.join('、')}</div>
+            )}
+          </div>
         </div>
 
         {error && (
@@ -245,7 +282,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
         {steps}
         <h1 className="text-2xl font-semibold">新建试卷</h1>
         <p className="text-sm text-slate-600">
-          填写课程信息与考试规格，系统会先联网检索资料，再生成命题蓝图供你确认。
+          填写课程信息与考试规格。系统优先从你上传的教材中检索命题依据，本地资料不足时才联网补充。
         </p>
       </div>
 
@@ -291,20 +328,30 @@ export function NewExam({ onOpenExam }: NewExamProps) {
               className="field h-28 resize-y"
               value={scope}
               onChange={(event) => setScope(event.target.value)}
-              placeholder="每行或每分号写一个章节，例如：&#10;线性表&#10;树与二叉树&#10;图&#10;查找与排序"
+              placeholder="用自然语言描述即可，例如：&#10;12章以前&#10;第3到第8章，不含动态规划&#10;也可以逐条列出章节：线性表；树与二叉树；图"
             />
+            <p className="mt-1.5 text-xs text-slate-500">
+              系统会先解读这段描述，再据此分配章节与知识点；确认蓝图时可以核对解读结果。
+            </p>
           </div>
         </div>
       </section>
 
       <section className="glass panel">
-        <h2 className="text-base font-semibold">命题资料</h2>
-        <p className="mt-1 text-sm text-slate-600">
-          勾选后，出题时会按知识点从这些资料中检索相关片段作为命题依据。
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold">命题资料</h2>
+            <p className="mt-1 text-sm text-slate-600">
+              勾选后，出题时会按知识点从这些资料中检索相关片段作为命题依据。
+            </p>
+          </div>
+          <button className="btn btn-soft shrink-0" disabled={uploading} onClick={() => void handleUpload()}>
+            {uploading ? '正在解析…' : '上传教材'}
+          </button>
+        </div>
         {materials.length === 0 ? (
           <p className="mt-3 text-sm text-slate-500">
-            资料库为空。可到「资料库」上传教材或往年真题；不上传也能出题。
+            还没有上传教材。点「上传教材」导入 PDF、Word、课件或往年真题；不上传也能出题，届时会联网检索。
           </p>
         ) : (
           <ul className="mt-3 space-y-2">

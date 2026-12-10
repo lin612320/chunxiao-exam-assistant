@@ -115,6 +115,7 @@ export const QuestionSchema = z.object({
   options: z.array(OptionSchema).nullable(),
   answer: z.string().min(1, '答案不能为空'),
   explanation: z.string().min(1, '解析不能为空'),
+  figure: z.string().nullable(),
   knowledgePoints: z.array(z.string().min(1)).min(1, '至少填写一个知识点'),
   difficulty: z.enum(DIFFICULTIES),
   sourceKind: z.enum(SOURCE_KINDS),
@@ -132,6 +133,14 @@ export const AddQuestionSchema = z.object({
 
 export type AddQuestionInput = z.infer<typeof AddQuestionSchema>
 
+export const ScopePlanSchema = z.object({
+  summary: z.string().min(1),
+  chapters: z.array(z.string().min(1)).min(1),
+  keywords: z.array(z.string().min(1))
+})
+
+export type ScopePlan = z.infer<typeof ScopePlanSchema>
+
 export type ExamStatus = 'draft' | 'generating' | 'ready' | 'failed'
 
 export type Exam = {
@@ -140,6 +149,8 @@ export type Exam = {
   spec: ExamSpec
   blueprint: BlueprintItem[]
   sources: SearchResult[]
+  scopePlan: ScopePlan | null
+  localHits: number
   status: ExamStatus
   progressStep: string
   progressDone: number
@@ -253,6 +264,7 @@ export const GeneratedQuestionSchema = z.object({
   options: z.array(z.object({ label: z.string(), text: z.string().min(1) })).nullish(),
   answer: z.string().min(1, '答案不能为空'),
   explanation: z.string().min(1, '解析不能为空'),
+  figure: z.string().nullish(),
   sourceIndex: z.number().int().nullish()
 })
 

@@ -3,6 +3,8 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { randomUUID } from 'node:crypto'
 import { BrowserWindow } from 'electron'
+import { renderInline, renderRichText } from '../../shared/richtext'
+import { sanitizeSvg } from '../../shared/svg'
 import { paperHeading, questionFootnote, type ExportPaper } from './paper'
 
 function escapeHtml(text: string): string {
@@ -13,6 +15,14 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;')
 }
 
+function rich(text: string): string {
+  return renderRichText(text, { mathOutput: 'mathml' })
+}
+
+function inline(text: string): string {
+  return renderInline(text, { mathOutput: 'mathml' })
+}
+
 export function renderHtml(papers: ExportPaper[]): string {
   const body = papers
     .map((paper, index) => {
@@ -20,19 +30,21 @@ export function renderHtml(papers: ExportPaper[]): string {
         .map((section) => {
           const questions = section.questions
             .map((question) => {
+              const figure = sanitizeSvg(question.figure)
               const options = (question.options ?? [])
                 .map(
                   (option) =>
-                    `<div class="option">${escapeHtml(option.label)}. ${escapeHtml(option.text)}</div>`
+                    `<div class="option">${escapeHtml(option.label)}. ${inline(option.text)}</div>`
                 )
                 .join('')
               const answers = paper.showAnswers
-                ? `<div class="answer"><span class="tag">答案：</span>${escapeHtml(question.answer)}</div>
-                   <div class="answer"><span class="tag">解析：</span>${escapeHtml(question.explanation)}</div>
+                ? `<div class="answer"><span class="tag">答案：</span>${rich(question.answer)}</div>
+                   <div class="answer"><span class="tag">解析：</span>${rich(question.explanation)}</div>
                    <div class="footnote">${escapeHtml(questionFootnote(question))}</div>`
                 : ''
               return `<div class="question">
-                <div class="stem"><span class="no">${question.seq}.</span>（${question.score} 分）${escapeHtml(question.stem)}</div>
+                <div class="stem"><span class="no">${question.seq}.</span>（${question.score} 分）${rich(question.stem)}</div>
+                ${figure ? `<div class="figure">${figure}</div>` : ''}
                 ${options}
                 ${answers}
               </div>`
@@ -62,11 +74,17 @@ export function renderHtml(papers: ExportPaper[]): string {
   .meta { text-align: center; font-size: 10pt; color: #333; margin-bottom: 6pt; }
   .question { margin-bottom: 12pt; page-break-inside: avoid; }
   .stem { text-indent: 0; }
+  .stem p, .option p, .answer p { margin: 2pt 0; }
   .no { font-weight: bold; margin-right: 2pt; }
   .option { margin-left: 18pt; }
   .answer { margin-left: 18pt; font-size: 10.5pt; }
   .tag { font-weight: bold; }
   .footnote { margin-left: 18pt; font-size: 9pt; color: #666; }
+  .figure { margin: 6pt 0 6pt 18pt; }
+  .figure svg { max-width: 100%; max-height: 220pt; height: auto; }
+  table { border-collapse: collapse; margin: 4pt 0; font-size: 10.5pt; }
+  th, td { border: 0.6pt solid #666; padding: 2pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; font-weight: bold; }
   .page-break { page-break-before: always; }
 </style>
 </head>

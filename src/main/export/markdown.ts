@@ -1,3 +1,4 @@
+import { sanitizeSvg } from '../../shared/svg'
 import { paperHeading, questionFootnote, type ExportPaper } from './paper'
 
 export function renderMarkdown(papers: ExportPaper[]): string {
@@ -11,6 +12,8 @@ export function renderMarkdown(papers: ExportPaper[]): string {
         lines.push(`## ${section.heading}`, '')
         for (const question of section.questions) {
           lines.push(`${question.seq}. （${question.score} 分）${question.stem}`, '')
+          const figure = sanitizeSvg(question.figure)
+          if (figure) lines.push(figure, '')
           if (question.options) {
             for (const option of question.options) lines.push(`　　${option.label}. ${option.text}`)
             lines.push('')
