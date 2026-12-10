@@ -43,7 +43,7 @@ export function Materials() {
     <div className="max-w-4xl space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
-          <h1 className="text-2xl font-semibold">资料库</h1>
+          <h1 className="ms-page-title">资料库</h1>
           <p className="max-w-xl text-sm text-slate-600">
             上传教材、课件或往年真题。出题时会按知识点自动检索最相关的片段，优先作为命题依据。
           </p>
@@ -53,24 +53,24 @@ export function Materials() {
         </button>
       </div>
 
-      <div className="glass rounded-2xl px-5 py-3 text-xs text-slate-500">
+      <div className="glass px-5 py-3 text-xs text-slate-500">
         支持 PDF、Word、PowerPoint 与图片，单个文件不超过 100 MB、1000 页。解析按页计费，1.5 元/千页。
       </div>
 
       {error && (
-        <div className="glass rounded-2xl border-rose-200 px-5 py-3.5 text-sm break-all whitespace-pre-line text-rose-700">
+        <div className="glass border-rose-200 px-5 py-3.5 text-sm break-all whitespace-pre-line text-rose-700">
           {error}
         </div>
       )}
 
       {materials.length === 0 ? (
-        <div className="glass rounded-3xl px-6 py-14 text-center text-sm text-slate-500">
+        <div className="glass px-6 py-14 text-center text-sm text-slate-500">
           还没有上传任何资料。不上传也可以出题，只是题目完全依据模型知识与联网搜索。
         </div>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {materials.map((material) => (
-            <li key={material.id} className="glass rounded-3xl p-5">
+            <li key={material.id} className="glass p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="truncate text-sm font-medium text-slate-800">{material.filename}</div>

@@ -17,6 +17,7 @@ import {
 } from '@shared/exam'
 import { useAppStore } from '../store'
 import { Figure, RichText } from '../components/RichText'
+import { Loader } from '../components/Loader'
 
 type ExamDetailProps = {
   examId: string
@@ -75,7 +76,7 @@ function SourceText({ question }: { question: Question }) {
 function QuestionCard({ question, showAnswers }: { question: Question; showAnswers: boolean }) {
   const flagged = question.reviewStatus === 'flagged'
   return (
-    <li className={`glass rounded-3xl p-6 ${flagged ? 'border-amber-200' : ''}`}>
+    <li className={`glass p-6 ${flagged ? 'border-amber-200' : ''}`}>
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-1 items-start gap-2 text-sm leading-relaxed text-slate-800">
           <span className="shrink-0 font-medium text-slate-500">{question.seq}.</span>
@@ -297,7 +298,7 @@ function QuestionEditor({
       onDragEnd={() => setDragEnabled(false)}
       onDragOver={(event) => event.preventDefault()}
       onDrop={onDrop}
-      className={`glass-strong rounded-3xl p-6 ${dirty ? 'ring-2 ring-indigo-300' : ''}`}
+      className={`glass-strong p-6 ${dirty ? 'ring-2 ring-indigo-300' : ''}`}
     >
       <div className="flex items-center gap-2">
         <span
@@ -632,7 +633,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
   }
 
   if (!current) {
-    return <div className="text-sm text-slate-500">正在加载试卷…</div>
+    return <Loader label="正在加载试卷…" />
   }
 
   const groups = groupByType(current.questions)
@@ -650,7 +651,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
       <div className="flex items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold">{current.title}</h1>
+            <h1 className="ms-page-title">{current.title}</h1>
             <span className={`chip ${STATUS_STYLES[current.status]}`}>{STATUS_LABELS[current.status]}</span>
           </div>
           <p className="mt-2 text-sm text-slate-600">
@@ -688,7 +689,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
       </div>
 
       {current.status === 'generating' && (
-        <div className="glass rounded-3xl p-6">
+        <div className="glass p-6">
           <div className="flex items-center justify-between text-sm text-slate-700">
             <span>{current.progressStep || '正在准备…'}</span>
             <span className="tabular-nums text-slate-500">
@@ -697,7 +698,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
           </div>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/80">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all"
+              className="h-full rounded-full bg-indigo-300 transition-all"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -708,20 +709,20 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
       )}
 
       {current.status === 'failed' && (
-        <div className="glass rounded-3xl border-rose-200 p-6 text-sm text-rose-700">
+        <div className="glass border-rose-200 p-6 text-sm text-rose-700">
           <div className="font-medium">生成失败</div>
           <div className="mt-1 break-all">{current.error ?? '未知错误'}</div>
         </div>
       )}
 
       {current.status === 'draft' && (
-        <div className="glass rounded-3xl p-6 text-sm text-slate-600">
+        <div className="glass p-6 text-sm text-slate-600">
           蓝图已保存，尚未生成题目。点击右上角「重新生成」开始出题。
         </div>
       )}
 
       {!editing && current.questions.length > 0 && (
-        <div className="glass rounded-3xl p-6">
+        <div className="glass p-6">
           <div className="flex flex-wrap items-end gap-3">
             <div>
               <span className="label">格式</span>
@@ -771,7 +772,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
       )}
 
       {!editing && attempts.length > 0 && (
-        <div className="glass rounded-3xl p-6">
+        <div className="glass p-6">
           <div className="text-base font-semibold">答题记录</div>
           <ul className="mt-3 space-y-2 text-sm">
             {attempts.map((attempt) => (
@@ -804,7 +805,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
 
       {editing ? (
         <div className="space-y-4">
-          <div className="glass flex flex-wrap items-end gap-3 rounded-3xl p-5">
+          <div className="glass flex flex-wrap items-end gap-3 p-5">
             <div>
               <span className="label">题型</span>
               <select
@@ -839,7 +840,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
           </div>
 
           {editError && (
-            <div className="glass rounded-2xl border-rose-200 px-4 py-3 text-sm text-rose-700">
+            <div className="glass border-rose-200 px-4 py-3 text-sm text-rose-700">
               {editError}
             </div>
           )}
@@ -868,7 +869,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
       ) : (
         <>
           {current.sources.length > 0 && (
-            <details className="glass rounded-3xl p-6">
+            <details className="glass p-6">
               <summary className="cursor-pointer text-base font-semibold">
                 联网参考资料
                 <span className="ml-2 text-sm font-normal text-slate-500">共 {current.sources.length} 条</span>
@@ -897,7 +898,7 @@ export function ExamDetail({ examId, onBack, onStartAttempt, onOpenAttempt }: Ex
                 <section key={group.type}>
                   <div className="mb-3 flex items-center gap-3">
                     <h2 className="text-base font-semibold">{QUESTION_TYPE_LABELS[group.type]}</h2>
-                    <span className="chip bg-white/70 text-slate-500">共 {group.items.length} 题</span>
+                    <span className="chip bg-slate-100 text-slate-500">共 {group.items.length} 题</span>
                   </div>
                   <ul className="space-y-4">
                     {group.items.map((question) => (

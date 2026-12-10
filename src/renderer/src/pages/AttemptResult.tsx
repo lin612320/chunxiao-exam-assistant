@@ -6,6 +6,7 @@ import {
   type AttemptAnswer
 } from '@shared/exam'
 import { Figure, RichText } from '../components/RichText'
+import { Loader } from '../components/Loader'
 
 type AttemptResultProps = {
   attemptId: string
@@ -31,7 +32,7 @@ function AnswerBlock({ item }: { item: AttemptAnswer }) {
         : { text: '部分正确', className: 'bg-amber-100/90 text-amber-700' }
 
   return (
-    <li className="glass rounded-3xl p-6">
+    <li className="glass p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-1 items-start gap-2 text-sm leading-relaxed text-slate-800">
           <span className="shrink-0 font-medium text-slate-500">{item.question.seq}.</span>
@@ -97,7 +98,7 @@ export function AttemptResult({ attemptId, onBack, onRetake }: AttemptResultProp
   }, [attemptId])
 
   if (!attempt) {
-    return <div className="text-sm text-slate-500">正在加载成绩…</div>
+    return <Loader label="正在加载成绩…" />
   }
 
   const pendingCount = attempt.answers.filter((item) => !item.graded).length
@@ -116,7 +117,7 @@ export function AttemptResult({ attemptId, onBack, onRetake }: AttemptResultProp
 
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold">{attempt.examTitle} · 成绩</h1>
+          <h1 className="ms-page-title">{attempt.examTitle} · 成绩</h1>
           <p className="mt-1 text-sm text-slate-600">
             用时 {formatDuration(attempt.durationSeconds)} · 共 {attempt.answers.length} 题
             {pendingCount > 0 ? ` · ${pendingCount} 题待人工核对` : ''}
@@ -127,7 +128,7 @@ export function AttemptResult({ attemptId, onBack, onRetake }: AttemptResultProp
         </button>
       </div>
 
-      <section className="hero-card rounded-[2rem] px-8 py-7">
+      <section className="hero-card px-8 py-7">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <div className="text-sm text-white/80">总分</div>
@@ -138,15 +139,15 @@ export function AttemptResult({ attemptId, onBack, onRetake }: AttemptResultProp
             <div className="mt-3 text-xs text-white/75">得分率 {percent}%</div>
           </div>
           <div className="flex gap-3">
-            <div className="rounded-2xl bg-white/18 px-4 py-3 backdrop-blur-sm">
+            <div className="rounded-lg bg-white/12 px-4 py-3">
               <div className="text-xs text-white/75">正确</div>
               <div className="mt-1 text-xl font-semibold">{fullCount}</div>
             </div>
-            <div className="rounded-2xl bg-white/18 px-4 py-3 backdrop-blur-sm">
+            <div className="rounded-lg bg-white/12 px-4 py-3">
               <div className="text-xs text-white/75">部分正确</div>
               <div className="mt-1 text-xl font-semibold">{partialCount}</div>
             </div>
-            <div className="rounded-2xl bg-white/18 px-4 py-3 backdrop-blur-sm">
+            <div className="rounded-lg bg-white/12 px-4 py-3">
               <div className="text-xs text-white/75">错误</div>
               <div className="mt-1 text-xl font-semibold">{zeroCount}</div>
             </div>
@@ -154,7 +155,7 @@ export function AttemptResult({ attemptId, onBack, onRetake }: AttemptResultProp
         </div>
         <div className="mt-6 h-2 overflow-hidden rounded-full bg-white/25">
           <div
-            className="h-full rounded-full bg-white transition-all"
+            className="h-full rounded-full bg-indigo-300 transition-all"
             style={{ width: `${percent}%` }}
           />
         </div>

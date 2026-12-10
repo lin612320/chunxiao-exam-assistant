@@ -60,74 +60,66 @@ export function Home({ onCreate, onOpenExam }: HomeProps) {
   const questionCount = exams.reduce((sum, exam) => sum + exam.questionCount, 0)
 
   return (
-    <div className="space-y-7">
-      <section className="hero-card rounded-[2rem] px-8 py-8">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="text-sm text-white/80">{greeting()}</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight">今天想复习哪一门？</h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/85">
-              填好课程与考试范围，先联网找资料，再按知识点出题。生成后可以直接在线作答，或者导出成
-              PDF、Word、Markdown。
-            </p>
-          </div>
-          <button
-            onClick={onCreate}
-            className="btn bg-white/95 px-6 py-3 text-indigo-700 shadow-lg hover:bg-white"
-          >
+    <div className="space-y-10">
+      <section className="mx-auto max-w-3xl pt-4 text-center">
+        <p className="ms-kicker">{greeting()}</p>
+        <h1 className="ms-hero-title mt-3">
+          今天想复习<span className="ms-hero-accent">哪一门</span>？
+        </h1>
+        <p className="ms-lead mx-auto mt-4 max-w-xl">
+          填好课程与考试范围，先从你上传的教材里找依据，不够再联网补充。生成后可以直接在线作答，
+          或者导出成 PDF、Word、Markdown。
+        </p>
+        <div className="mt-6 flex justify-center">
+          <button className="btn btn-primary px-6 py-3" onClick={onCreate}>
             生成新试卷
           </button>
         </div>
+      </section>
 
-        <div className="mt-7 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl bg-white/18 px-4 py-3.5 backdrop-blur-sm">
-            <div className="text-xs text-white/75">试卷</div>
-            <div className="mt-1 text-2xl font-semibold">{exams.length}</div>
-          </div>
-          <div className="rounded-2xl bg-white/18 px-4 py-3.5 backdrop-blur-sm">
-            <div className="text-xs text-white/75">题目</div>
-            <div className="mt-1 text-2xl font-semibold">{questionCount}</div>
-          </div>
-          <div className="rounded-2xl bg-white/18 px-4 py-3.5 backdrop-blur-sm">
-            <div className="text-xs text-white/75">资料</div>
-            <div className="mt-1 text-2xl font-semibold">{materials.length}</div>
-          </div>
+      <section className="grid gap-3 sm:grid-cols-3">
+        <div className="glass p-5">
+          <div className="ms-meta">试卷</div>
+          <div className="mt-1 text-3xl font-semibold tabular-nums text-slate-900">{exams.length}</div>
+        </div>
+        <div className="glass p-5">
+          <div className="ms-meta">题目</div>
+          <div className="mt-1 text-3xl font-semibold tabular-nums text-slate-900">{questionCount}</div>
+        </div>
+        <div className="glass p-5">
+          <div className="ms-meta">资料</div>
+          <div className="mt-1 text-3xl font-semibold tabular-nums text-slate-900">{materials.length}</div>
         </div>
       </section>
 
       {!hasApiKey && (
-        <div className="glass rounded-2xl border-amber-200/80 px-5 py-3.5 text-sm text-amber-700">
+        <div className="glass border-amber-200/80 px-5 py-3.5 text-sm text-amber-700">
           尚未配置模型 API Key，请先到「设置」页面完成配置。
         </div>
       )}
 
       {error && (
-        <div className="glass rounded-2xl border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
-          {error}
-        </div>
+        <div className="glass border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">{error}</div>
       )}
 
       <section>
         <div className="flex items-baseline justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">我的试卷</h2>
-          <span className="text-sm text-slate-500">共 {exams.length} 份</span>
+          <h2 className="ms-section-title">我的试卷</h2>
+          <span className="ms-meta">共 {exams.length} 份</span>
         </div>
 
         {exams.length === 0 ? (
-          <div className="glass mt-4 rounded-3xl px-6 py-14 text-center text-sm text-slate-500">
+          <div className="glass mt-4 px-6 py-14 text-center text-sm text-slate-500">
             还没有试卷，点击上方「生成新试卷」开始。
           </div>
         ) : (
           <ul className="mt-4 grid gap-4 md:grid-cols-2">
             {exams.map((exam) => (
-              <li
-                key={exam.id}
-                className="glass rounded-3xl p-5 transition hover:-translate-y-0.5 hover:shadow-lg"
-              >
+              <li key={exam.id} className="glass p-5">
                 <div className="flex items-start justify-between gap-3">
                   <button onClick={() => onOpenExam(exam.id)} className="min-w-0 flex-1 text-left">
-                    <div className="truncate text-base font-medium text-slate-900">{exam.title}</div>
-                    <div className="mt-1 text-xs text-slate-500">
+                    <div className="truncate text-base font-semibold text-slate-900">{exam.title}</div>
+                    <div className="ms-meta mt-1">
                       {exam.major} · {formatTime(exam.createdAt)}
                     </div>
                   </button>
@@ -138,8 +130,8 @@ export function Home({ onCreate, onOpenExam }: HomeProps) {
 
                 <div className="mt-4 flex items-center justify-between">
                   <div className="flex gap-2 text-xs text-slate-600">
-                    <span className="rounded-full bg-white/70 px-2.5 py-1">{exam.totalScore} 分</span>
-                    <span className="rounded-full bg-white/70 px-2.5 py-1">{exam.questionCount} 题</span>
+                    <span className="rounded-md bg-slate-100 px-2 py-1">{exam.totalScore} 分</span>
+                    <span className="rounded-md bg-slate-100 px-2 py-1">{exam.questionCount} 题</span>
                   </div>
                   <button
                     onClick={() => void handleDelete(exam.id, exam.title)}

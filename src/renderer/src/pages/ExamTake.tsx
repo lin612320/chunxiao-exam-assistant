@@ -6,6 +6,7 @@ import {
   type Question
 } from '@shared/exam'
 import { Figure, RichText } from '../components/RichText'
+import { Loader } from '../components/Loader'
 
 type ExamTakeProps = {
   attemptId: string
@@ -171,7 +172,7 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
   }
 
   if (!attempt) {
-    return <div className="text-sm text-slate-500">正在加载试卷…</div>
+    return <Loader label="正在加载试卷…" />
   }
 
   const answeredCount = attempt.answers.filter(
@@ -186,7 +187,7 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
       <div className="min-w-0 flex-1 space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold">{attempt.examTitle}</h1>
+            <h1 className="ms-page-title">{attempt.examTitle}</h1>
             <p className="mt-1 text-sm text-slate-600">
               已答 {answeredCount} / {attempt.answers.length} 题
             </p>
@@ -201,13 +202,13 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
         </div>
 
         {error && (
-          <div className="glass rounded-2xl border-rose-200 px-4 py-3 text-sm text-rose-700">
+          <div className="glass border-rose-200 px-4 py-3 text-sm text-rose-700">
             {error}
           </div>
         )}
 
         {active && (
-          <div className="glass-strong rounded-3xl p-6">
+          <div className="glass-strong p-6">
             <div className="flex items-center justify-between gap-4">
               <span className="chip bg-indigo-100/80 text-indigo-700">
                 第 {current + 1} / {attempt.answers.length} 题 · {QUESTION_TYPE_LABELS[active.question.type]}
@@ -253,7 +254,7 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
       </div>
 
       <aside className="w-56 shrink-0">
-        <div className="glass sticky top-24 rounded-3xl p-5">
+        <div className="glass sticky top-24 p-5">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-slate-700">题卡</div>
             <span className="text-xs text-slate-500">
@@ -262,7 +263,7 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
           </div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/70">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all"
+              className="h-full rounded-full bg-indigo-300 transition-all"
               style={{ width: `${progress}%` }}
             />
           </div>

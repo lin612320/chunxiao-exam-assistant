@@ -185,11 +185,11 @@ export function NewExam({ onOpenExam }: NewExamProps) {
       <div className="max-w-5xl space-y-6">
         <div className="space-y-2">
           {steps}
-          <h1 className="text-2xl font-semibold">确认命题蓝图</h1>
+          <h1 className="ms-page-title">确认命题蓝图</h1>
           <p className="text-sm text-slate-600">
             蓝图决定了每道题考哪个知识点、什么难度。确认无误后开始生成试卷，也可以直接修改下面的内容。
           </p>
-          <div className="glass space-y-1.5 rounded-2xl px-5 py-4 text-sm text-slate-600">
+          <div className="glass space-y-1.5 px-5 py-4 text-sm text-slate-600">
             <div>
               <span className="font-medium text-slate-700">资料依据：</span>
               {localHits > 0 ? `本地资料命中 ${localHits} 段` : '本地资料未命中'}
@@ -208,12 +208,12 @@ export function NewExam({ onOpenExam }: NewExamProps) {
         </div>
 
         {error && (
-          <div className="glass rounded-2xl border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
+          <div className="glass border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
             {error}
           </div>
         )}
 
-        <div className="glass overflow-hidden rounded-3xl">
+        <div className="glass overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-white/60 text-left text-slate-600">
               <tr>
@@ -280,14 +280,14 @@ export function NewExam({ onOpenExam }: NewExamProps) {
     <div className="max-w-4xl space-y-6">
       <div className="space-y-2">
         {steps}
-        <h1 className="text-2xl font-semibold">新建试卷</h1>
+        <h1 className="ms-page-title">新建试卷</h1>
         <p className="text-sm text-slate-600">
           填写课程信息与考试规格。系统优先从你上传的教材中检索命题依据，本地资料不足时才联网补充。
         </p>
       </div>
 
       {error && (
-        <div className="glass rounded-2xl border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
+        <div className="glass border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
           {error}
         </div>
       )}

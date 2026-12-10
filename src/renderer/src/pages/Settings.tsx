@@ -95,15 +95,15 @@ export function Settings() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">设置</h1>
+      <h1 className="ms-page-title">设置</h1>
 
       {notice && (
-        <div className="glass rounded-2xl border-emerald-200 px-5 py-3.5 text-sm text-emerald-700">
+        <div className="glass border-emerald-200 px-5 py-3.5 text-sm text-emerald-700">
           {notice}
         </div>
       )}
       {failure && (
-        <div className="glass rounded-2xl border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
+        <div className="glass border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
           {failure}
         </div>
       )}

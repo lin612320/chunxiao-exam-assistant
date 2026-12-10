@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { DIFFICULTY_LABELS, QUESTION_TYPE_LABELS, type WrongBookEntry } from '@shared/exam'
 import { Figure, RichText } from '../components/RichText'
+import { Loader } from '../components/Loader'
 
 function formatTime(value: string): string {
   const date = new Date(value)
@@ -42,8 +43,8 @@ export function WrongBook() {
     <div className="max-w-4xl space-y-6">
       <div className="space-y-2">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold">错题本</h1>
-          <span className="chip bg-white/70 text-slate-500">共 {entries.length} 题</span>
+          <h1 className="ms-page-title">错题本</h1>
+          <span className="chip bg-slate-100 text-slate-500">共 {entries.length} 题</span>
         </div>
         <p className="text-sm text-slate-600">
           交卷后答错或未拿满分的题目会自动收进这里，方便反复复习。
@@ -51,21 +52,21 @@ export function WrongBook() {
       </div>
 
       {error && (
-        <div className="glass rounded-2xl border-rose-200 px-5 py-3.5 text-sm text-rose-700">
+        <div className="glass border-rose-200 px-5 py-3.5 text-sm text-rose-700">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="text-sm text-slate-500">正在加载…</div>
+        <Loader label="正在加载错题…" />
       ) : entries.length === 0 ? (
-        <div className="glass rounded-3xl px-6 py-14 text-center text-sm text-slate-500">
+        <div className="glass px-6 py-14 text-center text-sm text-slate-500">
           还没有错题。在试卷详情页点击「开始答题」并交卷后，答错的题目会出现在这里。
         </div>
       ) : (
         <ul className="space-y-4">
           {entries.map((entry) => (
-            <li key={entry.question.id} className="glass rounded-3xl p-6">
+            <li key={entry.question.id} className="glass p-6">
               <div className="flex items-start justify-between gap-4">
                 <RichText
                   text={entry.question.stem}

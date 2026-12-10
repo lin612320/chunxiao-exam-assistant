@@ -28,6 +28,9 @@ const NAV: Array<{ page: NavPage; label: string }> = [
 export default function App() {
   const [view, setView] = useState<View>({ page: 'home' })
   const [update, setUpdate] = useState<UpdateState | null>(null)
+  const [theme, setTheme] = useState<'light' | 'dark'>(() =>
+    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+  )
   const loadSettings = useAppStore((state) => state.loadSettings)
   const loadSearchSettings = useAppStore((state) => state.loadSearchSettings)
   const loadMaterials = useAppStore((state) => state.loadMaterials)
@@ -41,34 +44,32 @@ export default function App() {
 
   useEffect(() => window.api.onUpdateState(setUpdate), [])
 
+  function toggleTheme() {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    document.documentElement.dataset.theme = next
+    localStorage.setItem('ms-theme', next)
+    setTheme(next)
+  }
+
   const activePage = view.page === 'exam' || view.page === 'take' || view.page === 'result' ? 'home' : view.page
 
   return (
     <div className="min-h-screen">
-      <div className="backdrop">
-        <span className="orb orb-a" />
-        <span className="orb orb-b" />
-        <span className="orb orb-c" />
-      </div>
-
-      <header className="sticky top-0 z-20 px-4 pt-4">
-        <div className="glass mx-auto flex max-w-6xl items-center gap-4 rounded-full px-4 py-2.5">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-6">
           <button
             onClick={() => setView({ page: 'home' })}
-            className="flex items-center gap-2.5 rounded-full pr-2 text-left"
+            className="flex items-center gap-2.5 text-left transition hover:opacity-80"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-sky-400 text-white shadow-sm">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-300 text-[var(--ms-on-accent)]">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.6">
                 <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
-            <span>
-              <span className="block text-sm font-semibold text-slate-900">春晓考试助手</span>
-              <span className="block text-[11px] text-slate-500">期末考卷一键生成</span>
-            </span>
+            <span className="text-sm font-semibold tracking-tight text-slate-900">春晓考试助手</span>
           </button>
 
-          <nav className="mx-auto flex items-center gap-1">
+          <nav className="flex items-center gap-1">
             {NAV.map((item) => (
               <button
                 key={item.page}
@@ -80,28 +81,48 @@ export default function App() {
             ))}
           </nav>
 
-          <button
-            onClick={() => setView({ page: 'settings' })}
-            className={`chip transition ${
-              hasApiKey
-                ? 'bg-emerald-100/80 text-emerald-700 hover:bg-emerald-100'
-                : 'bg-amber-100/80 text-amber-700 hover:bg-amber-100'
-            }`}
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${hasApiKey ? 'bg-emerald-600' : 'bg-amber-700'}`}
-            />
-            {hasApiKey ? '模型已配置' : '未配置 Key'}
-          </button>
+          <div className="ml-auto flex items-center gap-2">
+            <button
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? '切换到浅色' : '切换到深色'}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-slate-300 hover:text-slate-900"
+            >
+              {theme === 'dark' ? (
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="12" cy="12" r="4" />
+                  <path
+                    d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10l1.4 1.4M5.6 18.4l1.4-1.4m10-10l1.4-1.4"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" strokeLinejoin="round" />
+                </svg>
+              )}
+            </button>
+
+            <button
+              onClick={() => setView({ page: 'settings' })}
+              className={`chip transition ${
+                hasApiKey
+                  ? 'bg-emerald-100/80 text-emerald-700 hover:bg-emerald-100'
+                  : 'bg-amber-100/80 text-amber-700 hover:bg-amber-100'
+              }`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${hasApiKey ? 'bg-emerald-600' : 'bg-amber-700'}`} />
+              {hasApiKey ? '模型已配置' : '未配置 Key'}
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-6 pt-8 pb-16">
+      <main className="mx-auto w-full max-w-6xl px-6 pt-10 pb-20">
         {update &&
           (update.status === 'available' ||
             update.status === 'downloading' ||
             update.status === 'downloaded') && (
-            <div className="glass mb-6 flex items-center justify-between gap-4 rounded-2xl px-5 py-3.5 text-sm text-slate-700">
+            <div className="glass mb-6 flex items-center justify-between gap-4 rounded-xl px-5 py-3.5 text-sm text-slate-700">
               <span>
                 {update.status === 'available' && `发现新版本 ${update.version}，正在下载…`}
                 {update.status === 'downloading' && `正在下载新版本 ${Math.round(update.percent)}%`}
