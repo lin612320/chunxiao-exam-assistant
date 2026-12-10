@@ -6,7 +6,7 @@ function formatSize(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
-export function Materials() {
+export function Materials({ onBack }: { onBack: () => void }) {
   const materials = useAppStore((state) => state.materials)
   const uploadMaterials = useAppStore((state) => state.uploadMaterials)
   const removeMaterial = useAppStore((state) => state.removeMaterial)
@@ -41,6 +41,10 @@ export function Materials() {
 
   return (
     <div className="max-w-4xl space-y-6">
+      <button className="btn btn-soft" onClick={onBack}>
+        ← 返回卷轴
+      </button>
+
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <h1 className="ms-page-title">资料库</h1>
@@ -53,24 +57,24 @@ export function Materials() {
         </button>
       </div>
 
-      <div className="glass px-5 py-3 text-xs text-slate-500">
+      <div className="paper px-5 py-3 text-xs text-slate-500">
         支持 PDF、Word、PowerPoint 与图片，单个文件不超过 100 MB、1000 页。解析按页计费，1.5 元/千页。
       </div>
 
       {error && (
-        <div className="glass border-rose-200 px-5 py-3.5 text-sm break-all whitespace-pre-line text-rose-700">
+        <div className="paper border-rose-200 px-5 py-3.5 text-sm break-all whitespace-pre-line text-rose-700">
           {error}
         </div>
       )}
 
       {materials.length === 0 ? (
-        <div className="glass px-6 py-14 text-center text-sm text-slate-500">
+        <div className="paper px-6 py-14 text-center text-sm text-slate-500">
           还没有上传任何资料。不上传也可以出题，只是题目完全依据模型知识与联网搜索。
         </div>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {materials.map((material) => (
-            <li key={material.id} className="glass p-5">
+            <li key={material.id} className="paper p-5">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="truncate text-sm font-medium text-slate-800">{material.filename}</div>

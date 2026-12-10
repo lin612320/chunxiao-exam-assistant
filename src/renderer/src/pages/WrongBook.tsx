@@ -8,7 +8,7 @@ function formatTime(value: string): string {
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('zh-CN', { hour12: false })
 }
 
-export function WrongBook() {
+export function WrongBook({ onBack }: { onBack: () => void }) {
   const [entries, setEntries] = useState<WrongBookEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -41,6 +41,10 @@ export function WrongBook() {
 
   return (
     <div className="max-w-4xl space-y-6">
+      <button className="btn btn-soft" onClick={onBack}>
+        ← 返回卷轴
+      </button>
+
       <div className="space-y-2">
         <div className="flex items-center gap-3">
           <h1 className="ms-page-title">错题本</h1>
@@ -52,7 +56,7 @@ export function WrongBook() {
       </div>
 
       {error && (
-        <div className="glass border-rose-200 px-5 py-3.5 text-sm text-rose-700">
+        <div className="paper border-rose-200 px-5 py-3.5 text-sm text-rose-700">
           {error}
         </div>
       )}
@@ -60,13 +64,13 @@ export function WrongBook() {
       {loading ? (
         <Loader label="正在加载错题…" />
       ) : entries.length === 0 ? (
-        <div className="glass px-6 py-14 text-center text-sm text-slate-500">
+        <div className="paper px-6 py-14 text-center text-sm text-slate-500">
           还没有错题。在试卷详情页点击「开始答题」并交卷后，答错的题目会出现在这里。
         </div>
       ) : (
         <ul className="space-y-4">
           {entries.map((entry) => (
-            <li key={entry.question.id} className="glass p-6">
+            <li key={entry.question.id} className="paper p-6">
               <div className="flex items-start justify-between gap-4">
                 <RichText
                   text={entry.question.stem}

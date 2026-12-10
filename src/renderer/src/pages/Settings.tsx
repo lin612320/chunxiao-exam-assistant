@@ -30,7 +30,7 @@ const inputClass = 'field'
 const primaryButton = 'btn btn-primary'
 const secondaryButton = 'btn btn-soft'
 
-export function Settings() {
+export function Settings({ onBack }: { onBack: () => void }) {
   const settings = useAppStore((state) => state.settings)
   const testResult = useAppStore((state) => state.testResult)
   const testing = useAppStore((state) => state.testing)
@@ -95,20 +95,24 @@ export function Settings() {
 
   return (
     <div className="max-w-3xl space-y-6">
+      <button className="btn btn-soft" onClick={onBack}>
+        ← 返回卷轴
+      </button>
+
       <h1 className="ms-page-title">设置</h1>
 
       {notice && (
-        <div className="glass border-emerald-200 px-5 py-3.5 text-sm text-emerald-700">
+        <div className="paper border-emerald-200 px-5 py-3.5 text-sm text-emerald-700">
           {notice}
         </div>
       )}
       {failure && (
-        <div className="glass border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
+        <div className="paper border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
           {failure}
         </div>
       )}
 
-      <section className="glass panel">
+      <section className="paper panel">
         <h2 className="text-base font-semibold">模型服务</h2>
         <div className="mt-4 space-y-4">
           <div>
@@ -155,7 +159,7 @@ export function Settings() {
         </div>
       </section>
 
-      <section className="glass panel">
+      <section className="paper panel">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold">API Key</h2>
           <span
@@ -201,7 +205,7 @@ export function Settings() {
         </div>
       </section>
 
-      <section className="glass panel">
+      <section className="paper panel">
         <h2 className="text-base font-semibold">连通性测试</h2>
         <p className="mt-2 text-sm text-slate-600">
           向模型服务发起一次真实请求，并校验返回的结构化 JSON 是否符合预期。
@@ -244,7 +248,7 @@ export function Settings() {
         )}
       </section>
 
-      <section className="glass panel">
+      <section className="paper panel">
         <h2 className="text-base font-semibold">联网搜索</h2>
         <p className="mt-2 text-sm text-slate-600">
           启用后，出题前会先检索课程相关资料作为命题依据；不启用则完全依靠模型自身知识出题。
@@ -423,7 +427,7 @@ export function Settings() {
         </div>
       </section>
 
-      <section className="glass panel">
+      <section className="paper panel">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-semibold">关于与更新</h2>
           <span className="text-sm text-slate-500">当前版本 {version}</span>

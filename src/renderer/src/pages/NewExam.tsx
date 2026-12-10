@@ -16,6 +16,7 @@ import {
 import { useAppStore } from '../store'
 
 type NewExamProps = {
+  onBack: () => void
   onOpenExam: (id: string) => void
 }
 
@@ -32,7 +33,7 @@ function toMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-export function NewExam({ onOpenExam }: NewExamProps) {
+export function NewExam({ onBack, onOpenExam }: NewExamProps) {
   const createExam = useAppStore((state) => state.createExam)
   const saveBlueprint = useAppStore((state) => state.saveBlueprint)
   const generateExam = useAppStore((state) => state.generateExam)
@@ -189,7 +190,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
           <p className="text-sm text-slate-600">
             蓝图决定了每道题考哪个知识点、什么难度。确认无误后开始生成试卷，也可以直接修改下面的内容。
           </p>
-          <div className="glass space-y-1.5 px-5 py-4 text-sm text-slate-600">
+          <div className="paper space-y-1.5 px-5 py-4 text-sm text-slate-600">
             <div>
               <span className="font-medium text-slate-700">资料依据：</span>
               {localHits > 0 ? `本地资料命中 ${localHits} 段` : '本地资料未命中'}
@@ -208,12 +209,12 @@ export function NewExam({ onOpenExam }: NewExamProps) {
         </div>
 
         {error && (
-          <div className="glass border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
+          <div className="paper border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
             {error}
           </div>
         )}
 
-        <div className="glass overflow-hidden">
+        <div className="paper overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-slate-100 text-left text-slate-600">
               <tr>
@@ -278,6 +279,10 @@ export function NewExam({ onOpenExam }: NewExamProps) {
 
   return (
     <div className="max-w-4xl space-y-6">
+      <button className="btn btn-soft" onClick={onBack}>
+        ← 返回卷轴
+      </button>
+
       <div className="space-y-2">
         {steps}
         <h1 className="ms-page-title">新建试卷</h1>
@@ -287,12 +292,12 @@ export function NewExam({ onOpenExam }: NewExamProps) {
       </div>
 
       {error && (
-        <div className="glass border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
+        <div className="paper border-rose-200 px-5 py-3.5 text-sm break-all text-rose-700">
           {error}
         </div>
       )}
 
-      <section className="glass panel">
+      <section className="paper panel">
         <h2 className="text-base font-semibold">课程信息</h2>
         <div className="mt-4 grid grid-cols-2 gap-4">
           <div>
@@ -337,7 +342,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
         </div>
       </section>
 
-      <section className="glass panel">
+      <section className="paper panel">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold">命题资料</h2>
@@ -373,7 +378,7 @@ export function NewExam({ onOpenExam }: NewExamProps) {
         )}
       </section>
 
-      <section className="glass panel">
+      <section className="paper panel">
         <h2 className="text-base font-semibold">考试规格</h2>
         <div className="mt-4 grid grid-cols-3 gap-4">
           <div>

@@ -202,13 +202,13 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
         </div>
 
         {error && (
-          <div className="glass border-rose-200 px-4 py-3 text-sm text-rose-700">
+          <div className="paper border-rose-200 px-4 py-3 text-sm text-rose-700">
             {error}
           </div>
         )}
 
         {active && (
-          <div className="glass-strong p-6">
+          <div className="paper-lift p-6">
             <div className="flex items-center justify-between gap-4">
               <span className="chip bg-indigo-100/80 text-indigo-700">
                 第 {current + 1} / {attempt.answers.length} 题 · {QUESTION_TYPE_LABELS[active.question.type]}
@@ -254,7 +254,7 @@ export function ExamTake({ attemptId, onSubmitted, onQuit }: ExamTakeProps) {
       </div>
 
       <aside className="w-56 shrink-0">
-        <div className="glass sticky top-24 p-5">
+        <div className="paper sticky top-24 p-5">
           <div className="flex items-center justify-between">
             <div className="text-sm font-medium text-slate-700">题卡</div>
             <span className="text-xs text-slate-500">

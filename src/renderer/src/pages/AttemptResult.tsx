@@ -32,7 +32,7 @@ function AnswerBlock({ item }: { item: AttemptAnswer }) {
         : { text: '部分正确', className: 'bg-amber-100/90 text-amber-700' }
 
   return (
-    <li className="glass p-6">
+    <li className="paper p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-1 items-start gap-2 text-sm leading-relaxed text-slate-800">
           <span className="shrink-0 font-medium text-slate-500">{item.question.seq}.</span>

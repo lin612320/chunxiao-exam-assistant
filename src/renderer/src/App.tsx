@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AttemptResult } from './pages/AttemptResult'
 import { ExamDetail } from './pages/ExamDetail'
+import { ExamList } from './pages/ExamList'
 import { ExamTake } from './pages/ExamTake'
 import { Home } from './pages/Home'
 import { Materials } from './pages/Materials'
@@ -10,23 +11,21 @@ import { WrongBook } from './pages/WrongBook'
 import { useAppStore } from './store'
 import type { UpdateState } from '@shared/types'
 
-type NavPage = 'home' | 'new' | 'materials' | 'wrongbook' | 'settings'
 type View =
-  | { page: NavPage }
+  | { page: 'hub' }
+  | { page: 'exams' }
+  | { page: 'new' }
+  | { page: 'materials' }
+  | { page: 'wrongbook' }
+  | { page: 'settings' }
   | { page: 'exam'; id: string }
   | { page: 'take'; attemptId: string; examId: string }
   | { page: 'result'; attemptId: string; examId: string }
 
-const NAV: Array<{ page: NavPage; label: string }> = [
-  { page: 'home', label: '首页' },
-  { page: 'new', label: '新建试卷' },
-  { page: 'materials', label: '资料库' },
-  { page: 'wrongbook', label: '错题本' },
-  { page: 'settings', label: '设置' }
-]
+const HUB: View = { page: 'hub' }
 
 export default function App() {
-  const [view, setView] = useState<View>({ page: 'home' })
+  const [view, setView] = useState<View>(HUB)
   const [update, setUpdate] = useState<UpdateState | null>(null)
   const [theme, setTheme] = useState<'light' | 'dark'>(() =>
     document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
@@ -51,40 +50,24 @@ export default function App() {
     setTheme(next)
   }
 
-  const activePage = view.page === 'exam' || view.page === 'take' || view.page === 'result' ? 'home' : view.page
-
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-6">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-slate-50/95">
+        <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-6">
           <button
-            onClick={() => setView({ page: 'home' })}
+            onClick={() => setView(HUB)}
             className="flex items-center gap-2.5 text-left transition hover:opacity-80"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-300 text-[var(--ms-on-accent)]">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.6">
-                <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+            <span className="seal h-7 w-7 text-sm">春</span>
+            <span className="font-serif text-base font-semibold tracking-wide text-slate-900">
+              春晓考试助手
             </span>
-            <span className="text-sm font-semibold tracking-tight text-slate-900">春晓考试助手</span>
           </button>
-
-          <nav className="flex items-center gap-1">
-            {NAV.map((item) => (
-              <button
-                key={item.page}
-                onClick={() => setView({ page: item.page })}
-                className={`nav-pill ${activePage === item.page ? 'nav-pill-active' : ''}`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
 
           <div className="ml-auto flex items-center gap-2">
             <button
               onClick={toggleTheme}
-              aria-label={theme === 'dark' ? '切换到浅色' : '切换到深色'}
+              aria-label={theme === 'dark' ? '切换到日间' : '切换到夜间'}
               className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-slate-300 hover:text-slate-900"
             >
               {theme === 'dark' ? (
@@ -111,7 +94,7 @@ export default function App() {
               }`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${hasApiKey ? 'bg-emerald-600' : 'bg-amber-700'}`} />
-              {hasApiKey ? '模型已配置' : '未配置 Key'}
+              {hasApiKey ? '模型已配置' : '未配置密钥'}
             </button>
           </div>
         </div>
@@ -122,7 +105,7 @@ export default function App() {
           (update.status === 'available' ||
             update.status === 'downloading' ||
             update.status === 'downloaded') && (
-            <div className="glass mb-6 flex items-center justify-between gap-4 rounded-xl px-5 py-3.5 text-sm text-slate-700">
+            <div className="paper mb-6 flex items-center justify-between gap-4 px-5 py-3.5 text-sm text-slate-700">
               <span>
                 {update.status === 'available' && `发现新版本 ${update.version}，正在下载…`}
                 {update.status === 'downloading' && `正在下载新版本 ${Math.round(update.percent)}%`}
@@ -136,16 +119,32 @@ export default function App() {
             </div>
           )}
 
-        {view.page === 'home' && (
-          <Home onCreate={() => setView({ page: 'new' })} onOpenExam={(id) => setView({ page: 'exam', id })} />
+        {view.page === 'hub' && (
+          <Home
+            onOpenNew={() => setView({ page: 'new' })}
+            onOpenExams={() => setView({ page: 'exams' })}
+            onOpenMaterials={() => setView({ page: 'materials' })}
+            onOpenWrongBook={() => setView({ page: 'wrongbook' })}
+            onOpenSettings={() => setView({ page: 'settings' })}
+          />
         )}
-        {view.page === 'new' && <NewExam onOpenExam={(id) => setView({ page: 'exam', id })} />}
-        {view.page === 'materials' && <Materials />}
-        {view.page === 'wrongbook' && <WrongBook />}
+        {view.page === 'exams' && (
+          <ExamList
+            onBack={() => setView(HUB)}
+            onCreate={() => setView({ page: 'new' })}
+            onOpenExam={(id) => setView({ page: 'exam', id })}
+          />
+        )}
+        {view.page === 'new' && (
+          <NewExam onBack={() => setView(HUB)} onOpenExam={(id) => setView({ page: 'exam', id })} />
+        )}
+        {view.page === 'materials' && <Materials onBack={() => setView(HUB)} />}
+        {view.page === 'wrongbook' && <WrongBook onBack={() => setView(HUB)} />}
+        {view.page === 'settings' && <Settings onBack={() => setView(HUB)} />}
         {view.page === 'exam' && (
           <ExamDetail
             examId={view.id}
-            onBack={() => setView({ page: 'home' })}
+            onBack={() => setView({ page: 'exams' })}
             onStartAttempt={(attemptId) => setView({ page: 'take', attemptId, examId: view.id })}
             onOpenAttempt={(attemptId) => setView({ page: 'result', attemptId, examId: view.id })}
           />
@@ -167,7 +166,6 @@ export default function App() {
             }}
           />
         )}
-        {view.page === 'settings' && <Settings />}
       </main>
     </div>
   )
